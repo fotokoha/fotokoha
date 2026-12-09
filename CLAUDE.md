@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-Work packages 0 (skeleton, tooling, CI) and 1 (Domain) are done. `src/Domain` holds the four aggregates with their value objects and is fully unit-tested; Application and Infrastructure are still empty apart from the kernel. Work package 2 (use cases, ports, in-memory adapters) is next.
+Work packages 0 (skeleton, tooling, CI), 1 (Domain) and 2 (use cases, ports, in-memory adapters) are done. Domain and Application are complete for version 1 and unit-tested; Infrastructure is still empty apart from the kernel, so nothing is reachable over HTTP yet. Work package 3 (Doctrine persistence) is next.
 
 The repository is https://github.com/sh-si/fotokoha.
 
@@ -76,6 +76,18 @@ Domain conventions (follow them when extending the domain):
 - An `UploaderSession` is only created at the moment of consent, so "no upload without consent" holds by construction. `ConsentRecord` stores the full `RightsDeclaration` (text and version), not just the version number, so later revisions cannot change what was agreed to.
 - Sizes are binary: the 2 GB and 10 GB limits are 2 GiB and 10 GiB (`Upload\UploadLimits`).
 - Names for storage are reduced to ASCII by `Shared\Transliteration`, a fixed replacement table. Do not switch to iconv or intl transliteration; their output differs between servers.
+
+Application conventions:
+
+- One use case is a `final readonly` command or query object plus an invokable `…Handler` in `src/Application/UseCase/<Area>/`. Commands carry scalars and `\DateTimeImmutable` only; handlers turn them into value objects, so controllers never build domain objects from request data.
+- Ports live in `src/Application/Port`. Every port has a test double in `tests/Double`; add one whenever you add a port. `tests/Unit/Application/ApplicationTestCase` wires all doubles and offers `createEvent()`, `startSession()` and `upload()`.
+- Uploaders are identified only by the raw session token from the cookie. Go through `Service\UploaderAccess`; use `authenticateWhileOpen()` unless the action must stay possible after the link has expired (only cancelling an upload does).
+- Anything missing, foreign or malformed is reported as the same `Exception\NotFound`, so ids and tokens cannot be probed. Do not add distinguishable "forbidden" errors.
+- Every read of an uploader's files goes through `Service\CollectionDetector::stillStored()`. That is where "missing from storage means collected" is applied; never list files straight from the repository for display.
+- Limits are checked in `BeginUploadHandler` against stored bytes plus the announced sizes of unfinished uploads, so parallel uploads cannot overshoot together.
+- `UploadCompleter` is the single path from received chunks to a stored file (size check, inspection, naming, thumbnail, move, record, manifest). A rejected file leaves no trace.
+- `RunDueTasksHandler` is the single entry point for scheduled work, for both the cron URL and the page-request fallback. The digest covers everything since the previously covered boundary, not "today", so late or skipped runs lose nothing.
+- `PendingUpload` (`src/Application/Upload`) is technical state for chunked uploads and deliberately not a domain aggregate.
 
 Aggregates: `Event`, `UploaderSession`, `UploadedFile`, `AdminUser`. Fixed limits: link validity at most 30 days, 2 GB per file, 10 GB per uploader session, per-event total set by the admin. No upload without recorded consent.
 
