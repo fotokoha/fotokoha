@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-Work package 0 (project skeleton) is done: Symfony 7.4 skeleton, layer folders, quality tooling and CI. The layers are still empty apart from the kernel; work package 1 (Domain) is next.
+Work packages 0 (skeleton, tooling, CI) and 1 (Domain) are done. `src/Domain` holds the four aggregates with their value objects and is fully unit-tested; Application and Infrastructure are still empty apart from the kernel. Work package 2 (use cases, ports, in-memory adapters) is next.
 
 The repository is https://github.com/sh-si/fotokoha.
 
@@ -67,6 +67,15 @@ Deptrac enforces these rules in CI (`deptrac.yaml`). It also defines a `Vendor` 
 - Domain classes carry no framework or ORM attributes. Doctrine mappings are XML files in `Infrastructure/Persistence`.
 - Everything technical sits behind a port: `FileStorage` (Flysystem), `ChunkStore`, `FileInspector`, `ThumbnailGenerator`, `ManifestWriter`, `DigestMailer`, the repositories, and `Clock` / `TokenGenerator` / `NameGenerator`. New capabilities (S3, Google Drive, ClamAV, ffmpeg, exiftool) are additional adapters behind existing ports, not changes to the core.
 - Each business rule lives in exactly one place, in a value object or entity (`ValidityPeriod`, `ByteSize`, `StorageLimit`, `LinkToken`, `FileHash`, `MediaType`, `ConsentRecord`, `FolderName`, `StoredFileName`). Folder and file names are only ever produced through `FolderName` and `StoredFileName`; that is the path-traversal defence.
+
+Domain conventions (follow them when extending the domain):
+
+- The domain never reads the clock or generates randomness. Methods take the current time as a `\DateTimeImmutable` argument; ids, tokens and short ids are created outside and passed in as value objects.
+- Value objects have private constructors and named factories that validate. Malformed input throws `Shared\InvalidValue`; a well-formed request the rules forbid throws a subclass of `Shared\RuleViolation` (`LimitExceeded` with a `LimitScope`, `UploadsNotAccepted`, `EventIsClosed`, `IllegalFileTransition`).
+- Validation regexes end with `\z`, not `$`: `$` also matches before a trailing newline, which once let `"IMG_1.jpg\n"` through.
+- An `UploaderSession` is only created at the moment of consent, so "no upload without consent" holds by construction. `ConsentRecord` stores the full `RightsDeclaration` (text and version), not just the version number, so later revisions cannot change what was agreed to.
+- Sizes are binary: the 2 GB and 10 GB limits are 2 GiB and 10 GiB (`Upload\UploadLimits`).
+- Names for storage are reduced to ASCII by `Shared\Transliteration`, a fixed replacement table. Do not switch to iconv or intl transliteration; their output differs between servers.
 
 Aggregates: `Event`, `UploaderSession`, `UploadedFile`, `AdminUser`. Fixed limits: link validity at most 30 days, 2 GB per file, 10 GB per uploader session, per-event total set by the admin. No upload without recorded consent.
 
