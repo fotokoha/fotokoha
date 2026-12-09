@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ view.event.title }}{% endblock %}
+{% block main_class %}site-main--narrow{% endblock %}
+
+{% block body %}
+    {{ include('uploader/_event.html.twig') }}
+
+    <section class="card" aria-labelledby="who-heading">
+        <h2 id="who-heading">{{ 'entry.session.heading'|trans({'%name%': session.displayName.value}) }}</h2>
+        <p>{{ (session.attributionRequested ? 'entry.session.attribution_yes' : 'entry.session.attribution_no')|trans }}</p>
+        <p class="muted">{{ 'entry.session.consent_given'|trans({'%at%': session.consent.givenAt|format_datetime('medium', 'short', locale=app.locale)}) }}</p>
+    </section>
+
+    <p class="notice notice--hint">{{ 'entry.session.upload_pending'|trans }}</p>
+
+    <p><a href="{{ path('uploader_entry', {token: token, new: 1}) }}">{{ 'entry.session.start_anew'|trans }}</a></p>
+{% endblock %}

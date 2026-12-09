@@ -29,6 +29,8 @@
     --error-text: #96281a;
     --danger: #b3301f;
     --danger-hover: #8a2416;
+    --hint-bg: #fdf3dc;
+    --hint-text: #5a3c00;
     --badge-open-bg: #ddf1f0;
     --badge-open-text: #0b4f4d;
     --badge-closed-bg: #e6eaed;
@@ -62,6 +64,8 @@
         --error-text: #ffb9ad;
         --danger: #ff8a78;
         --danger-hover: #ffb3a6;
+        --hint-bg: #3b2d0b;
+        --hint-text: #ffdf9e;
         --badge-open-bg: #12494a;
         --badge-open-text: #a6ebe7;
         --badge-closed-bg: #253d4e;
@@ -104,6 +108,10 @@ h3 {
 
 h1 {
     font-size: clamp(1.5rem, 1.2rem + 1.6vw, 2.1rem);
+    /* Event titles are entered by admins and may contain very long words;
+       hyphenate them instead of breaking mid-word without a hyphen. */
+    hyphens: auto;
+    hyphenate-limit-chars: 12 5 5;
 }
 
 h2 {
@@ -322,6 +330,12 @@ a {
     border-color: var(--error-text);
 }
 
+.notice--hint {
+    background: var(--hint-bg);
+    color: var(--hint-text);
+    border-color: var(--hint-text);
+}
+
 .badge {
     display: inline-block;
     padding: 0.1rem 0.6rem;
@@ -516,6 +530,20 @@ a {
     .facts {
         grid-template-columns: repeat(4, 1fr);
     }
+}
+
+.facts--pair {
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    margin-bottom: 1.25rem;
+}
+
+.rights-text {
+    padding: 0.9rem 1rem;
+    margin-bottom: 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg);
+    overflow-wrap: break-word;
 }
 
 .event-list {

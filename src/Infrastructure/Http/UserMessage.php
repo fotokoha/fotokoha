@@ -6,6 +6,7 @@ namespace Fotokoha\Infrastructure\Http;
 
 use Fotokoha\Application\Exception\ApplicationError;
 use Fotokoha\Application\Exception\Conflict;
+use Fotokoha\Application\Exception\ConsentRequired;
 use Fotokoha\Application\Exception\WeakPassword;
 use Fotokoha\Domain\Event\EventIsClosed;
 use Fotokoha\Domain\Shared\InvalidValue;
@@ -27,6 +28,7 @@ final class UserMessage
                 default => 'error.generic',
             },
             $error instanceof WeakPassword => 'error.weak_password',
+            $error instanceof ConsentRequired => 'error.consent_required',
             $error instanceof EventIsClosed => 'error.event_closed',
             $error instanceof InvalidValue => 'error.invalid_input',
             default => 'error.generic',

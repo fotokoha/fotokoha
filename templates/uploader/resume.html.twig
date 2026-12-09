@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ view.event.title }}{% endblock %}
+{% block main_class %}site-main--narrow{% endblock %}
+
+{% block body %}
+    {{ include('uploader/_event.html.twig') }}
+
+    <section class="card" aria-labelledby="resume-heading">
+        <h2 id="resume-heading">{{ 'entry.resume.heading'|trans({'%name%': view.resumableSession.displayName.value}) }}</h2>
+        <p>{{ 'entry.resume.text'|trans }}</p>
+        <div class="actions">
+            <a class="button" href="{{ path('uploader_session', {token: token}) }}">{{ 'entry.resume.continue'|trans }}</a>
+            <a class="button button--secondary" href="{{ path('uploader_entry', {token: token, new: 1}) }}">{{ 'entry.resume.start_anew'|trans }}</a>
+        </div>
+    </section>
+    <p class="muted">{{ 'entry.resume.start_anew_hint'|trans }}</p>
+{% endblock %}

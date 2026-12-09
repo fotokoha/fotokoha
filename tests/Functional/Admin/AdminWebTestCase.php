@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Fotokoha\Tests\Functional\Admin;
 
-use Doctrine\DBAL\Connection;
 use Fotokoha\Application\UseCase\Admin\RegisterAdmin;
 use Fotokoha\Application\UseCase\Admin\RegisterAdminHandler;
+use Fotokoha\Tests\Functional\ResetsState;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -16,10 +16,10 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
  */
 abstract class AdminWebTestCase extends WebTestCase
 {
+    use ResetsState;
+
     protected const EMAIL = 'anna@example.org';
     protected const PASSWORD = 'correct horse battery';
-
-    private const TABLES = ['uploaded_files', 'pending_uploads', 'uploader_sessions', 'events', 'admin_users', 'app_state'];
 
     protected KernelBrowser $client;
 
@@ -27,13 +27,7 @@ abstract class AdminWebTestCase extends WebTestCase
     {
         $this->client = static::createClient();
 
-        $connection = self::getContainer()->get(Connection::class);
-
-        foreach (self::TABLES as $table) {
-            $connection->executeStatement('DELETE FROM '.$table);
-        }
-
-        self::getContainer()->get('cache.rate_limiter')->clear();
+        self::resetDatabaseAndLimiters();
 
         $this->registerAdmin(self::EMAIL, self::PASSWORD);
     }

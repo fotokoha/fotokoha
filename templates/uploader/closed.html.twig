@@ -1,0 +1,10 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ view.event.title }}{% endblock %}
+{% block main_class %}site-main--narrow{% endblock %}
+
+{% block body %}
+    <h1>{{ view.event.title }}</h1>
+    <p class="notice notice--error">{{ (view.event.status.value == 'closed' ? 'entry.closed.closed' : 'entry.closed.expired')|trans }}</p>
+    <p>{{ 'entry.closed.text'|trans }}</p>
+{% endblock %}

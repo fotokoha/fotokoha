@@ -62,8 +62,6 @@ event:
         Ich räume dem Verein das einfache, zeitlich und räumlich unbeschränkte Recht ein, die Aufnahmen für die Vereinsarbeit zu nutzen, insbesondere auf der Website, in sozialen Medien, in der Presse und in Drucksachen des Vereins. Die Aufnahmen dürfen dafür bearbeitet und zugeschnitten werden.
 
         Soweit erkennbare Personen abgebildet sind, ist mir kein Widerspruch dieser Personen gegen eine Veröffentlichung bekannt.
-
-        Ich möchte bei einer Veröffentlichung mit dem unten angegebenen Namen genannt werden.
     error:
         folder_required: Aus dem Titel lässt sich kein Ordnername bilden. Bitte gib einen Zielordner an.
         valid_until_past: Der Zeitpunkt muss in der Zukunft liegen.
@@ -128,6 +126,41 @@ account:
         title: Passwort ändern
         intro: Nach der Änderung wirst du abgemeldet und meldest dich mit dem neuen Passwort an.
 
+entry:
+    fact:
+        date: Veranstaltung am
+        valid_until: Hochladen möglich bis
+        valid_until_value: '%until% Uhr'
+    field:
+        name: Dein Name (freiwillig)
+        name_help: 'Ohne Angabe bekommst du einen Fantasienamen, zum Beispiel „gast-blauer-specht“.'
+        consent: Ich stimme der Rechteerklärung zu.
+        attribution: Ich möchte bei einer Veröffentlichung mit meinem Namen genannt werden.
+    start:
+        intro: Hier kannst du deine Fotos und Videos der Veranstaltung an den Verein geben. Nur du siehst, was du hochgeladen hast.
+        in_app_browser: 'Du hast den Link offenbar direkt in einer App geöffnet. Dort kann deine Sitzung verloren gehen. Öffne den Link besser im normalen Browser (Menü ⋮ oder Teilen-Symbol, dann „Im Browser öffnen“).'
+        replaces_session: 'Du beginnst neu. Was du als „%name%“ hochgeladen hast, bleibt beim Verein, du siehst es hier aber nicht mehr.'
+        rights_heading: Rechteerklärung
+        submit: Weiter zum Hochladen
+        cookie_hint: Damit du später weitermachen kannst, merkt sich dein Browser diese Sitzung in einem Cookie, bis der Link abläuft.
+    resume:
+        heading: 'Willkommen zurück, %name%'
+        text: Dieser Browser hat für diese Veranstaltung schon etwas hochgeladen oder damit begonnen.
+        continue: Weitermachen
+        start_anew: Neu beginnen
+        start_anew_hint: Wenn du neu beginnst, bleiben deine bisherigen Dateien beim Verein, du siehst sie hier aber nicht mehr.
+    closed:
+        closed: Für diese Veranstaltung werden keine Fotos und Videos mehr angenommen.
+        expired: Dieser Link ist abgelaufen. Es werden keine Fotos und Videos mehr angenommen.
+        text: Wenn du noch etwas beisteuern möchtest, wende dich bitte direkt an den Verein.
+    session:
+        heading: 'Du lädst hoch als „%name%“'
+        attribution_yes: Du möchtest bei einer Veröffentlichung mit diesem Namen genannt werden.
+        attribution_no: Du möchtest bei einer Veröffentlichung nicht mit Namen genannt werden.
+        consent_given: 'Der Rechteerklärung zugestimmt am %at% Uhr.'
+        upload_pending: Das Hochladen selbst ist in dieser Vorabversion noch nicht eingebaut.
+        start_anew: Mit anderem Namen neu beginnen
+
 error:
     generic: Das hat nicht geklappt. Bitte versuche es noch einmal.
     invalid_input: Eine Eingabe ist ungültig. Bitte prüfe die Felder.
@@ -135,6 +168,7 @@ error:
     email_in_use: Für diese E-Mail-Adresse gibt es schon ein Konto.
     last_admin: Das letzte Konto lässt sich nicht entfernen.
     weak_password: Das Passwort ist zu kurz.
+    consent_required: Ohne Zustimmung zur Rechteerklärung kannst du nichts hochladen.
     event_closed: Eine geschlossene Veranstaltung lässt sich nicht mehr ändern.
 
 error_page:

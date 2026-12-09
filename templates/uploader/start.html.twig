@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ view.event.title }}{% endblock %}
+{% block main_class %}site-main--narrow{% endblock %}
+
+{% block body %}
+    {{ include('uploader/_event.html.twig') }}
+
+    <p>{{ 'entry.start.intro'|trans }}</p>
+
+    {% if inAppBrowser %}
+        <p class="notice notice--hint">{{ 'entry.start.in_app_browser'|trans }}</p>
+    {% endif %}
+
+    {% if view.resumableSession %}
+        <p class="notice notice--hint">{{ 'entry.start.replaces_session'|trans({'%name%': view.resumableSession.displayName.value}) }}</p>
+    {% endif %}
+
+    {{ form_start(form, {attr: {class: 'card'}}) }}
+        {{ form_errors(form) }}
+        {{ form_row(form.name) }}
+
+        <h2 id="rights-heading">{{ 'entry.start.rights_heading'|trans }}</h2>
+        <div class="rights-text" role="group" aria-labelledby="rights-heading">
+            {{ view.event.rightsDeclaration.text|nl2br }}
+        </div>
+
+        {{ form_row(form.consent) }}
+        {{ form_row(form.attribution) }}
+
+        <div class="actions">
+            <button type="submit" class="button">{{ 'entry.start.submit'|trans }}</button>
+        </div>
+    {{ form_end(form) }}
+
+    <p class="muted">{{ 'entry.start.cookie_hint'|trans }}</p>
+{% endblock %}

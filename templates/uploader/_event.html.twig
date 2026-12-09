@@ -1,0 +1,12 @@
+{% set event = view.event %}
+<h1>{{ event.title }}</h1>
+<dl class="facts facts--pair">
+    <div>
+        <dt>{{ 'entry.fact.date'|trans }}</dt>
+        <dd class="nowrap">{{ event.date|format_date('long', locale=app.locale, timezone=false) }}</dd>
+    </div>
+    <div>
+        <dt>{{ 'entry.fact.valid_until'|trans }}</dt>
+        <dd class="nowrap">{{ 'entry.fact.valid_until_value'|trans({'%until%': event.validity.endsAt|format_datetime('medium', 'short', locale=app.locale)}) }}</dd>
+    </div>
+</dl>

@@ -5,3 +5,6 @@ account:
     error:
         current_password: Das aktuelle Passwort stimmt nicht.
         password_mismatch: Die beiden Passwörter stimmen nicht überein.
+entry:
+    error:
+        consent_required: Bitte stimme der Rechteerklärung zu. Ohne Zustimmung kannst du nichts hochladen.

@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-Work packages 0 (skeleton, tooling, CI), 1 (Domain), 2 (use cases, ports, in-memory adapters), 3 (Doctrine persistence) and 4 (admin area) are done. The admin area under `/admin` works end to end: login, accounts, creating, revising, extending and closing events, the text to pass on, the overview. The uploader side does not exist yet; the `/u/<token>` link in the share text leads nowhere until work package 5 (uploader entry), which is next.
+Work packages 0 (skeleton, tooling, CI), 1 (Domain), 2 (use cases, ports, in-memory adapters), 3 (Doctrine persistence), 4 (admin area) and 5 (uploader entry) are done. The admin area under `/admin` works end to end. An uploader can open `/u/<token>`, give a name or get a one-off name, agree to the rights declaration, and come back to the session later. Nothing can be uploaded yet: `/u/<token>/files` only shows who is uploading. Work package 6 (tus endpoint, `ChunkStore`, Uppy) is next; the plan asks to evaluate `ankitpokhrel/tus-php` first and to write the small needed part of the protocol ourselves if it is not maintained well enough.
 
-Ports still without a real adapter: `NameGenerator`, `ChunkStore`, `FileInspector`, `ManifestWriter`, `DigestMailer`. `ThumbnailGenerator` is bound to the stand-in `NoThumbnailGenerator` until work package 7. The container compiles regardless because nothing reachable needs them yet; whoever adds the first controller that does must add the adapter.
+Ports still without a real adapter: `ChunkStore`, `FileInspector`, `ManifestWriter`, `DigestMailer`. `ThumbnailGenerator` is bound to the stand-in `NoThumbnailGenerator` until work package 7. The container compiles regardless because nothing reachable needs them yet; whoever adds the first controller that does must add the adapter.
 
 The repository is https://github.com/sh-si/fotokoha.
 
@@ -116,8 +116,11 @@ HTTP conventions (`src/Infrastructure/Http`, `templates/`, `translations/`):
 - All user-facing text is a translation key (`translations/messages.de.yaml`, constraint messages in `validators.de.yaml`). German only until work package 10 adds English.
 - Forms use `templates/form/theme.html.twig`: label, help, errors, then the control, tied together with `aria-describedby` and `aria-invalid`.
 - Pages follow the maintainer's web standards: one `h1`, skip link, 16 px base font, 44 px tap targets, colours only through the CSS variables in `assets/styles/app.css` (light and dark via `prefers-color-scheme`, no toggle), no external resources, JavaScript only as enhancement. Every response carries `X-Robots-Tag: noindex, nofollow`.
+- Uploader pages live under `/u/{token}` and need no login. The session token travels in the `fotokoha_uploader` cookie (`Http\Uploader\SessionCookie`): HttpOnly, SameSite=Lax, Secure on HTTPS, scoped to the path of that one link and expiring with the link. The path scope is what gives a browser one session per event, so everything an uploader does, including the upload endpoint, must stay below `/u/{token}`.
+- `OpenUploadLinkHandler` answers both "does this link exist and take uploads" and "does this browser have a session for it". Controllers use it instead of reading the cookie themselves. A closed or expired link answers 410 with a friendly page; an unknown one is a plain 404.
+- Consent is a normal Symfony form with CSRF, so nobody can be made to agree from another site. "Start anew" (`?new=1`) creates a second session and leaves the first one untouched for the admin.
 - Error pages (`templates/bundles/TwigBundle/Exception/`) use the site layout and are only rendered with debug off; `LoginTest` covers the 404 that way.
-- Functional tests extend `tests/Functional/Admin/AdminWebTestCase`. They are slow on the Windows bind mount (about 7 minutes for the suite).
+- Functional tests use the `ResetsState` trait (admin tests through `AdminWebTestCase`). Time travel works with Symfony's `ClockSensitiveTrait::mockTime()`. They are slow on the Windows bind mount (about 8 minutes for the suite).
 
 Aggregates: `Event`, `UploaderSession`, `UploadedFile`, `AdminUser`. Fixed limits: link validity at most 30 days, 2 GB per file, 10 GB per uploader session, per-event total set by the admin. No upload without recorded consent.
 
