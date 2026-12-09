@@ -6,27 +6,33 @@
 :root {
     color-scheme: light dark;
 
-    --bg: #f6f4ef;
+    /* Brand: Deep Navy #142B3B, Teal #168C88, Coral #EF604C, Golden #F2A51A.
+       Teal and Coral are too light for text on white, so text and controls
+       use Navy or darkened tones; the pure colours are accents. */
+    --bg: #f5f7f8;
     --surface: #ffffff;
-    --text: #1d2726;
-    --muted: #556361;
-    --border: #d5dbd8;
-    --control-border: #76847f;
-    --primary: #0b6259;
-    --primary-hover: #084a43;
+    --text: #142b3b;
+    --muted: #4e6170;
+    --border: #d3dbe0;
+    --control-border: #6d7f8c;
+    --primary: #142b3b;
+    --primary-hover: #0b1a25;
     --on-primary: #ffffff;
-    --link: #0b6259;
-    --focus: #b34700;
+    --accent: #168c88;
+    --link: #0f6b68;
+    --focus: #142b3b;
+    --brand-first: #142b3b;
+    --brand-second: #168c88;
     --success-bg: #e3f3e8;
     --success-text: #14522b;
-    --error-bg: #fbe9e9;
-    --error-text: #8f1d22;
-    --danger: #a3232a;
-    --danger-hover: #7f1a20;
-    --badge-open-bg: #dff1ee;
-    --badge-open-text: #0a4f48;
-    --badge-closed-bg: #e8e8e6;
-    --badge-closed-text: #454d4b;
+    --error-bg: #fdecea;
+    --error-text: #96281a;
+    --danger: #b3301f;
+    --danger-hover: #8a2416;
+    --badge-open-bg: #ddf1f0;
+    --badge-open-text: #0b4f4d;
+    --badge-closed-bg: #e6eaed;
+    --badge-closed-text: #3f4f5b;
 
     --radius: 0.5rem;
     --space: 1rem;
@@ -36,27 +42,30 @@
 
 @media (prefers-color-scheme: dark) {
     :root {
-        --bg: #111716;
-        --surface: #1a2322;
-        --text: #e7edec;
-        --muted: #a5b3b0;
-        --border: #33403e;
-        --control-border: #7f918d;
-        --primary: #62d2c4;
-        --primary-hover: #8ae0d5;
-        --on-primary: #06211e;
-        --link: #7fdccf;
-        --focus: #ffb366;
+        --bg: #0d1c27;
+        --surface: #142b3b;
+        --text: #eaf0f3;
+        --muted: #a9b8c2;
+        --border: #2a4558;
+        --control-border: #7f95a3;
+        --primary: #4fc4bf;
+        --primary-hover: #7dd8d4;
+        --on-primary: #0d1c27;
+        --accent: #4fc4bf;
+        --link: #5ed0cb;
+        --focus: #f2a51a;
+        --brand-first: #ffffff;
+        --brand-second: #4fc4bf;
         --success-bg: #173524;
         --success-text: #a9e5bd;
-        --error-bg: #3d1a1c;
-        --error-text: #ffb8bb;
-        --danger: #ff8a90;
-        --danger-hover: #ffb0b4;
-        --badge-open-bg: #143a36;
-        --badge-open-text: #9fe6dc;
-        --badge-closed-bg: #2b3231;
-        --badge-closed-text: #c2cbc9;
+        --error-bg: #46201b;
+        --error-text: #ffb9ad;
+        --danger: #ff8a78;
+        --danger-hover: #ffb3a6;
+        --badge-open-bg: #12494a;
+        --badge-open-text: #a6ebe7;
+        --badge-closed-bg: #253d4e;
+        --badge-closed-text: #c5d1d9;
     }
 }
 
@@ -160,6 +169,9 @@ a {
 .site-header {
     background: var(--surface);
     border-bottom: 1px solid var(--border);
+    /* The three panels of the logo as a thin stripe. */
+    border-top: 4px solid;
+    border-image: linear-gradient(90deg, #168c88 0 33.3%, #f2a51a 33.3% 66.6%, #ef604c 66.6% 100%) 1 0 0 0;
 }
 
 .site-header__inner,
@@ -183,16 +195,24 @@ a {
 .brand {
     display: inline-flex;
     align-items: center;
+    gap: 0.5rem;
     min-height: 2.75rem;
-    font-size: 1.2rem;
-    font-weight: 700;
-    letter-spacing: 0.01em;
-    color: var(--text);
+    font-size: 1.45rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: var(--brand-first);
     text-decoration: none;
+    white-space: nowrap;
 }
 
-.brand span {
-    color: var(--primary);
+.brand img {
+    display: block;
+    width: 2.6rem;
+    height: auto;
+}
+
+.brand__name span {
+    color: var(--brand-second);
 }
 
 .site-nav ul {
@@ -228,7 +248,7 @@ a {
 
 .site-nav a[aria-current="page"] {
     font-weight: 700;
-    box-shadow: inset 0 -3px 0 var(--primary);
+    box-shadow: inset 0 -3px 0 var(--accent);
     border-radius: var(--radius) var(--radius) 0 0;
 }
 
@@ -589,7 +609,7 @@ a {
     font-size: clamp(3.5rem, 2rem + 10vw, 7rem);
     font-weight: 800;
     line-height: 1;
-    color: var(--primary);
+    color: var(--accent);
     margin: 0 0 0.5rem;
 }
 

@@ -34,3 +34,15 @@ Claim: "Gemeinsam erinnern."
   typeface is chosen.
 - The SVGs are redrawn vector interpretations of the original draft. They are
   not a trademark similarity or availability check.
+
+## Use in the interface
+
+- The header shows `fotokoha-symbol.svg` next to the name set as HTML text, so
+  the name follows the colour scheme. The favicon is `fotokoha-favicon.svg`.
+- Colours are defined once, as CSS variables at the top of
+  `assets/styles/app.css`.
+- Teal and Coral are too light for normal text on white (contrast about 4.1:1
+  and 3.3:1). Text, buttons and links therefore use Navy or darkened tones
+  (`#0f6b68` for links, `#b3301f` for destructive actions); the pure colours
+  appear as accents. Golden is the focus ring in the dark scheme only, because
+  it is too light on white.

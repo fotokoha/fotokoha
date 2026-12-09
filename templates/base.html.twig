@@ -6,9 +6,9 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="color-scheme" content="light dark">
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#1a2322" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#142b3b" media="(prefers-color-scheme: dark)">
     <title>{% block title %}{% endblock %} – Fotokoha</title>
-    <link rel="icon" href="{{ asset('images/favicon.svg') }}" type="image/svg+xml">
+    <link rel="icon" href="{{ asset('images/logo/fotokoha-favicon.svg') }}" type="image/svg+xml">
     <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
     {% block javascripts %}<script type="module" src="{{ asset('app.js') }}"></script>{% endblock %}
 </head>
@@ -17,7 +17,7 @@
 
     <header class="site-header">
         <div class="site-header__inner">
-            <a class="brand" href="{{ path(block('brand_route') is defined ? block('brand_route') : 'home') }}">Foto<span>koha</span></a>
+            <a class="brand" href="{{ path(block('brand_route') is defined ? block('brand_route') : 'home') }}"><img src="{{ asset('images/logo/fotokoha-symbol.svg') }}" alt="" width="500" height="390"><span class="brand__name">foto<span>koha</span></span></a>
             {% block navigation %}{% endblock %}
         </div>
     </header>
