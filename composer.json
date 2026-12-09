@@ -9,6 +9,9 @@
         "php": ">=8.2",
         "ext-ctype": "*",
         "ext-iconv": "*",
+        "doctrine/doctrine-bundle": "^2.19",
+        "doctrine/doctrine-migrations-bundle": "^3.7",
+        "doctrine/orm": "^3.8",
         "symfony/console": "7.4.*",
         "symfony/dotenv": "7.4.*",
         "symfony/flex": "^2",
@@ -21,6 +24,7 @@
         "friendsofphp/php-cs-fixer": "^3.95",
         "phpstan/extension-installer": "^1.4",
         "phpstan/phpstan": "^2.4",
+        "phpstan/phpstan-doctrine": "^2.1",
         "phpstan/phpstan-phpunit": "^2.1",
         "phpstan/phpstan-strict-rules": "^2.1",
         "phpstan/phpstan-symfony": "^2.1",
@@ -66,7 +70,15 @@
             "cache:clear": "symfony-cmd",
             "assets:install %PUBLIC_DIR%": "symfony-cmd"
         },
-        "test": "phpunit",
+        "db:test": [
+            "@php bin/console doctrine:database:create --if-not-exists --env=test --quiet",
+            "@php bin/console doctrine:migrations:migrate --no-interaction --env=test --quiet"
+        ],
+        "test": [
+            "@db:test",
+            "phpunit"
+        ],
+        "test:unit": "phpunit --testsuite unit",
         "stan": [
             "@php bin/console cache:warmup --env=dev",
             "phpstan analyse --memory-limit=1G"
@@ -94,7 +106,8 @@
     "extra": {
         "symfony": {
             "allow-contrib": false,
-            "require": "7.4.*"
+            "require": "7.4.*",
+            "docker": false
         }
     }
 }

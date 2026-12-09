@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="Fotokoha\Domain\Admin\AdminUser" table="admin_users">
+        <unique-constraints>
+            <unique-constraint name="uniq_admins_email" columns="email"/>
+        </unique-constraints>
+        <id name="id" type="admin_user_id"><options><option name="charset">ascii</option><option name="collation">ascii_bin</option></options></id>
+        <field name="email" type="email_address"/>
+        <field name="passwordHash" length="255"/>
+        <field name="receivesDigest" type="boolean"/>
+    </entity>
+</doctrine-mapping>

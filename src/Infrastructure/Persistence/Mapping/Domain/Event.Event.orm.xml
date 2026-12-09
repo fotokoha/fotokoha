@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="Fotokoha\Domain\Event\Event" table="events">
+        <unique-constraints>
+            <unique-constraint name="uniq_events_link_token" columns="link_token"/>
+            <unique-constraint name="uniq_events_folder" columns="folder"/>
+        </unique-constraints>
+        <id name="id" type="event_id"><options><option name="charset">ascii</option><option name="collation">ascii_bin</option></options></id>
+        <field name="title" length="150"/>
+        <field name="date" type="date_immutable" column="event_date"/>
+        <field name="folder" type="folder_name"><options><option name="charset">ascii</option><option name="collation">ascii_bin</option></options></field>
+        <field name="linkToken" type="link_token"><options><option name="charset">ascii</option><option name="collation">ascii_bin</option></options></field>
+        <field name="status" length="16" enum-type="Fotokoha\Domain\Event\EventStatus"/>
+        <embedded name="validity" class="Fotokoha\Domain\Event\ValidityPeriod" column-prefix="valid_"/>
+        <embedded name="totalLimit" class="Fotokoha\Domain\Shared\StorageLimit" column-prefix="total_limit_"/>
+        <embedded name="rightsDeclaration" class="Fotokoha\Domain\Event\RightsDeclaration" column-prefix="rights_"/>
+    </entity>
+</doctrine-mapping>

@@ -15,7 +15,7 @@ use Fotokoha\Domain\Upload\UploadLimits;
  * One uploader in one browser for one event. A session only exists once the
  * rights declaration has been accepted, so there is no upload without consent.
  */
-final class UploaderSession
+class UploaderSession
 {
     private function __construct(
         private readonly UploaderSessionId $id,

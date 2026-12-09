@@ -53,10 +53,11 @@ Imagick and a cron job are optional and unlock extra features.
 
 ## Development
 
-You need either PHP 8.2+ with Composer, or Docker.
+You need either PHP 8.2+ with Composer and a MySQL or MariaDB server, or
+Docker.
 
 ```sh
-# with local PHP
+# with local PHP (set DATABASE_URL in .env.local first)
 composer install
 composer check
 

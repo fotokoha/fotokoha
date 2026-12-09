@@ -20,6 +20,21 @@ jobs:
       fail-fast: false
       matrix:
         php: ['8.2', '8.3', '8.4']
+    services:
+      database:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: fotokoha
+          MARIADB_DATABASE: fotokoha
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      DATABASE_URL: mysql://root:fotokoha@127.0.0.1:3306/fotokoha?serverVersion=11.4.2-MariaDB&charset=utf8mb4
     steps:
       - uses: actions/checkout@v7
 

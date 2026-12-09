@@ -13,7 +13,7 @@ use Fotokoha\Domain\Uploader\UploaderSessionId;
 /**
  * A completely uploaded and verified file in the storage target.
  */
-final class UploadedFile
+class UploadedFile
 {
     private FileStatus $status = FileStatus::Stored;
     private ?\DateTimeImmutable $statusChangedAt = null;

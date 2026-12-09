@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="Fotokoha\Domain\Uploader\UploaderSession" table="uploader_sessions">
+        <unique-constraints>
+            <unique-constraint name="uniq_sessions_token_hash" columns="token_hash"/>
+            <unique-constraint name="uniq_sessions_event_folder" columns="event_id,folder"/>
+        </unique-constraints>
+        <id name="id" type="uploader_session_id"><options><option name="charset">ascii</option><option name="collation">ascii_bin</option></options></id>
+        <field name="eventId" type="event_id"><options><option name="charset">ascii</option><option name="collation">ascii_bin</option></options></field>
+        <field name="displayName" type="display_name"/>
+        <field name="folder" type="folder_name"><options><option name="charset">ascii</option><option name="collation">ascii_bin</option></options></field>
+        <field name="tokenHash" type="session_token_hash"><options><option name="charset">ascii</option><option name="collation">ascii_bin</option></options></field>
+        <field name="attributionRequested" type="boolean"/>
+        <field name="startedAt" type="utc_datetime_immutable"/>
+        <embedded name="consent" class="Fotokoha\Domain\Uploader\ConsentRecord" column-prefix="consent_"/>
+    </entity>
+</doctrine-mapping>

@@ -6,7 +6,7 @@ namespace Fotokoha\Domain\Admin;
 
 use Fotokoha\Domain\Shared\InvalidValue;
 
-final class AdminUser
+class AdminUser
 {
     private function __construct(
         private readonly AdminUserId $id,

@@ -11,7 +11,7 @@ use Fotokoha\Domain\Shared\LimitExceeded;
 use Fotokoha\Domain\Shared\LimitScope;
 use Fotokoha\Domain\Shared\StorageLimit;
 
-final class Event
+class Event
 {
     private const MAX_TITLE_LENGTH = 150;
 

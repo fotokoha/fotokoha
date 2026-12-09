@@ -16,3 +16,6 @@ services:
         resource: '../src/Infrastructure/'
         exclude:
             - '../src/Infrastructure/Kernel.php'
+            - '../src/Infrastructure/Persistence/AppState/AppStateEntry.php'
+            - '../src/Infrastructure/Persistence/Migrations/'
+            - '../src/Infrastructure/Persistence/Type/'

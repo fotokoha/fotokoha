@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="Fotokoha\Application\Upload\PendingUpload" table="pending_uploads">
+        <indexes>
+            <index name="idx_pending_session" columns="session_id"/>
+            <index name="idx_pending_event" columns="event_id"/>
+        </indexes>
+        <id name="id" type="pending_upload_id"><options><option name="charset">ascii</option><option name="collation">ascii_bin</option></options></id>
+        <field name="sessionId" type="uploader_session_id"><options><option name="charset">ascii</option><option name="collation">ascii_bin</option></options></field>
+        <field name="eventId" type="event_id"><options><option name="charset">ascii</option><option name="collation">ascii_bin</option></options></field>
+        <field name="originalName" type="original_file_name"/>
+        <field name="announcedSize" type="byte_size" column="announced_bytes"/>
+        <field name="offset" type="byte_size" column="offset_bytes"/>
+        <field name="createdAt" type="utc_datetime_immutable"/>
+    </entity>
+</doctrine-mapping>

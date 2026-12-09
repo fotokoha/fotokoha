@@ -1,0 +1,78 @@
+doctrine:
+    dbal:
+        url: '%env(resolve:DATABASE_URL)%'
+        profiling_collect_backtrace: '%kernel.debug%'
+        use_savepoints: true
+        # Fixed collation, so MySQL and MariaDB installations compare text alike.
+        default_table_options:
+            charset: utf8mb4
+            collation: utf8mb4_unicode_ci
+        types:
+            event_id: Fotokoha\Infrastructure\Persistence\Type\EventIdType
+            uploader_session_id: Fotokoha\Infrastructure\Persistence\Type\UploaderSessionIdType
+            uploaded_file_id: Fotokoha\Infrastructure\Persistence\Type\UploadedFileIdType
+            admin_user_id: Fotokoha\Infrastructure\Persistence\Type\AdminUserIdType
+            pending_upload_id: Fotokoha\Infrastructure\Persistence\Type\PendingUploadIdType
+            folder_name: Fotokoha\Infrastructure\Persistence\Type\FolderNameType
+            link_token: Fotokoha\Infrastructure\Persistence\Type\LinkTokenType
+            display_name: Fotokoha\Infrastructure\Persistence\Type\DisplayNameType
+            session_token_hash: Fotokoha\Infrastructure\Persistence\Type\SessionTokenHashType
+            original_file_name: Fotokoha\Infrastructure\Persistence\Type\OriginalFileNameType
+            stored_file_name: Fotokoha\Infrastructure\Persistence\Type\StoredFileNameType
+            file_hash: Fotokoha\Infrastructure\Persistence\Type\FileHashType
+            email_address: Fotokoha\Infrastructure\Persistence\Type\EmailAddressType
+            byte_size: Fotokoha\Infrastructure\Persistence\Type\ByteSizeType
+            utc_datetime_immutable: Fotokoha\Infrastructure\Persistence\Type\UtcDateTimeImmutableType
+    orm:
+        auto_generate_proxy_classes: true
+        enable_lazy_ghost_objects: true
+        report_fields_where_declared: true
+        validate_xml_mapping: true
+        naming_strategy: doctrine.orm.naming_strategy.underscore_number_aware
+        auto_mapping: false
+        # Mappings are XML files in the infrastructure layer, so that domain
+        # classes carry no persistence attributes.
+        mappings:
+            Domain:
+                type: xml
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Infrastructure/Persistence/Mapping/Domain'
+                prefix: 'Fotokoha\Domain'
+            Application:
+                type: xml
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Infrastructure/Persistence/Mapping/Application'
+                prefix: 'Fotokoha\Application\Upload'
+            Infrastructure:
+                type: xml
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Infrastructure/Persistence/Mapping/Infrastructure'
+                prefix: 'Fotokoha\Infrastructure\Persistence'
+        controller_resolver:
+            auto_mapping: false
+
+when@test:
+    doctrine:
+        dbal:
+            # "TEST_TOKEN" is typically set by ParaTest
+            dbname_suffix: '_test%env(default::TEST_TOKEN)%'
+
+when@prod:
+    doctrine:
+        orm:
+            auto_generate_proxy_classes: false
+            proxy_dir: '%kernel.build_dir%/doctrine/orm/Proxies'
+            query_cache_driver:
+                type: pool
+                pool: doctrine.system_cache_pool
+            result_cache_driver:
+                type: pool
+                pool: doctrine.result_cache_pool
+
+    framework:
+        cache:
+            pools:
+                doctrine.result_cache_pool:
+                    adapter: cache.app
+                doctrine.system_cache_pool:
+                    adapter: cache.system

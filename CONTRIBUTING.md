@@ -24,7 +24,8 @@ A pull request can only be merged when the whole chain is green.
 | `composer cs:fix` | Fix code style |
 | `composer stan` | Static analysis (PHPStan, level max) |
 | `composer deptrac` | Architecture rules |
-| `composer test` | All tests |
+| `composer test` | All tests (migrates the test database first) |
+| `composer test:unit` | Unit tests only, no database needed |
 
 Run a subset of the tests:
 
@@ -55,6 +56,8 @@ Fotokoha uses a hexagonal architecture. Deptrac enforces it.
 
 - `declare(strict_types=1)` in every file.
 - Classes are `final` and properties `readonly` unless there is a reason.
+  Classes mapped by Doctrine are the exception: they cannot be `final`,
+  because Doctrine cannot build proxies for final classes before PHP 8.4.
 - Small classes with one job. Prefer descriptive names over comments; add
   PHPDoc only where types alone do not show the intent.
 
@@ -62,7 +65,9 @@ Fotokoha uses a hexagonal architecture. Deptrac enforces it.
 
 - `tests/Unit`: Domain and Application, with in-memory adapters. No
   database, no filesystem.
-- `tests/Integration`: one adapter against the real technology.
+- `tests/Integration`: one adapter against the real technology. They need
+  MySQL or MariaDB; with Docker the database starts automatically, without
+  it set `DATABASE_URL` in `.env.local`.
 - `tests/Functional`: full flows over HTTP.
 
 ## Constraints to keep in mind

@@ -1,3 +1,5 @@
+# Development environment only. Fotokoha itself is deployed as a ZIP onto
+# plain PHP webspace; the credentials below are for the local database.
 services:
   php:
     build:
@@ -8,6 +10,25 @@ services:
       - .:/app
       - composer-cache:/tmp/composer
     working_dir: /app
+    environment:
+      DATABASE_URL: mysql://root:fotokoha@database:3306/fotokoha?serverVersion=11.4.2-MariaDB&charset=utf8mb4
+    depends_on:
+      database:
+        condition: service_healthy
+
+  database:
+    image: mariadb:11.4
+    environment:
+      MARIADB_ROOT_PASSWORD: fotokoha
+      MARIADB_DATABASE: fotokoha
+    volumes:
+      - database-data:/var/lib/mysql
+    healthcheck:
+      test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
+      interval: 5s
+      timeout: 5s
+      retries: 20
 
 volumes:
   composer-cache:
+  database-data:

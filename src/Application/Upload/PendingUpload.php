@@ -13,7 +13,7 @@ use Fotokoha\Domain\Uploader\UploaderSessionId;
  * Progress of a chunked upload that has not been completed yet. Technical
  * state, not part of the domain: it disappears once the file is stored.
  */
-final class PendingUpload
+class PendingUpload
 {
     private const STALE_AFTER = 'PT24H';
 

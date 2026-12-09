@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-Work packages 0 (skeleton, tooling, CI), 1 (Domain) and 2 (use cases, ports, in-memory adapters) are done. Domain and Application are complete for version 1 and unit-tested; Infrastructure is still empty apart from the kernel, so nothing is reachable over HTTP yet. Work package 3 (Doctrine persistence) is next.
+Work packages 0 (skeleton, tooling, CI), 1 (Domain), 2 (use cases, ports, in-memory adapters) and 3 (Doctrine persistence) are done. Domain and Application are complete for version 1; of the Infrastructure only persistence exists, so nothing is reachable over HTTP yet. Work package 4 (admin area) is next.
 
 The repository is https://github.com/sh-si/fotokoha.
 
@@ -27,7 +27,10 @@ Individual steps (prefix with `docker compose run --rm php`):
 | `composer cs` / `composer cs:fix` | PHP-CS-Fixer check / fix |
 | `composer stan` | Warm the dev cache, then PHPStan at level max |
 | `composer deptrac` | Architecture rules |
-| `composer test` | All PHPUnit suites |
+| `composer test` | Migrate the test database, then all PHPUnit suites |
+| `composer test:unit` | Unit suite only, needs no database |
+| `composer db:test` | Create and migrate the test database (`fotokoha_test`) |
+| `bin/console doctrine:migrations:diff` | Generate a migration after changing a mapping |
 | `vendor/bin/phpunit --testsuite unit` | One suite (`unit`, `integration`, `functional`) |
 | `vendor/bin/phpunit tests/Functional/KernelBootTest.php` | One file |
 | `vendor/bin/phpunit --filter testName` | One test |
@@ -37,6 +40,7 @@ Notes:
 - `composer.json` pins `config.platform.php` to 8.2.0 so the lock file resolves for the lowest supported version. Do not raise it without changing the supported PHP range.
 - PHPStan reads the compiled dev container (`var/cache/dev/Fotokoha_Infrastructure_KernelDevDebugContainer.xml`); run it via `composer stan`, which warms the cache first.
 - The project sits on a Windows bind mount, so container runs are slow (the single kernel test takes about 15 s). That is not a hang.
+- `docker compose run` starts the MariaDB 11.4 service automatically. Integration tests use the real database; every test starts with empty tables.
 - Temporary files go into `.tmp/` in the project root (git-ignored).
 
 ## What Fotokoha is
@@ -88,6 +92,17 @@ Application conventions:
 - `UploadCompleter` is the single path from received chunks to a stored file (size check, inspection, naming, thumbnail, move, record, manifest). A rejected file leaves no trace.
 - `RunDueTasksHandler` is the single entry point for scheduled work, for both the cron URL and the page-request fallback. The digest covers everything since the previously covered boundary, not "today", so late or skipped runs lose nothing.
 - `PendingUpload` (`src/Application/Upload`) is technical state for chunked uploads and deliberately not a domain aggregate.
+
+Persistence conventions (`src/Infrastructure/Persistence`):
+
+- Mappings are XML in `Mapping/<Domain|Application|Infrastructure>/`, named after the class path below the mapping prefix (`Event.Event.orm.xml` maps `Fotokoha\Domain\Event\Event`).
+- Every single-value value object has its own DBAL type in `Type/` (extend `StringValueObjectType`), registered in `config/packages/doctrine.yaml`. Multi-value ones (`ValidityPeriod`, `RightsDeclaration`, `StorageLimit`, `ConsentRecord`) are embeddables.
+- Mapped classes must not be `final`: on PHP 8.2 and 8.3 Doctrine cannot build proxies for final classes, and that only fails when the prod cache is warmed. `testProxiesCanBeGeneratedForEveryMappedClass` guards this. Everything else stays `final`.
+- `Identifier` is `\Stringable` because Doctrine's identity map needs it; do not use the string conversion elsewhere.
+- Moments use the `utc_datetime_immutable` type, never the stock `datetime_immutable`: DATETIME columns have no zone and hosts differ in their PHP default zone.
+- Columns holding ids, tokens, hashes and storage names are `ascii_bin`. Link tokens are case-sensitive; a case-insensitive collation would make different tokens collide.
+- Repositories flush on every `save()`/`remove()`. There is no unit of work spanning a use case.
+- After changing a mapping, generate a migration and keep it; `testTheMigrationsProduceExactlyTheMappedSchema` fails when mappings and migrations diverge. Migrations must run on both MySQL 8 and MariaDB, and on the server they are executed from the admin area, not the console.
 
 Aggregates: `Event`, `UploaderSession`, `UploadedFile`, `AdminUser`. Fixed limits: link validity at most 30 days, 2 GB per file, 10 GB per uploader session, per-event total set by the admin. No upload without recorded consent.
 
