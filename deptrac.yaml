@@ -1,0 +1,34 @@
+# Architecture rules of the hexagon. See docs in CLAUDE.md / the plan:
+# Domain depends on nothing, Application on Domain only, and only
+# Infrastructure may touch frameworks and libraries.
+deptrac:
+  paths:
+    - ./src
+
+  layers:
+    - name: Domain
+      collectors:
+        - type: classLike
+          value: ^Fotokoha\\Domain\\.*
+    - name: Application
+      collectors:
+        - type: classLike
+          value: ^Fotokoha\\Application\\.*
+    - name: Infrastructure
+      collectors:
+        - type: classLike
+          value: ^Fotokoha\\Infrastructure\\.*
+    - name: Vendor
+      collectors:
+        - type: classLike
+          value: ^(Symfony|Doctrine|League|Twig|Psr|Imagick|TusPhp)\\.*
+
+  ruleset:
+    Domain: ~
+    Application:
+      - Domain
+    Infrastructure:
+      - Application
+      - Domain
+      - Vendor
+    Vendor: ~

@@ -1,0 +1,15 @@
+# Development and CI-like environment. Not used in production:
+# Fotokoha is deployed as a ZIP onto plain PHP webspace.
+ARG PHP_VERSION=8.2
+FROM php:${PHP_VERSION}-cli-alpine
+
+COPY --from=mlocati/php-extension-installer /usr/bin/install-php-extensions /usr/local/bin/
+RUN install-php-extensions intl pdo_mysql gd zip opcache pcov \
+    && apk add --no-cache git unzip
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+ENV COMPOSER_ALLOW_SUPERUSER=1 \
+    COMPOSER_HOME=/tmp/composer
+
+WORKDIR /app

@@ -1,0 +1,90 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project state
+
+Work package 0 (project skeleton) is done: Symfony 7.4 skeleton, layer folders, quality tooling and CI. The layers are still empty apart from the kernel; work package 1 (Domain) is next.
+
+The repository is https://github.com/sh-si/fotokoha.
+
+The specification is `Fotokoha – Umsetzungsplan.md` (German). It exists only in the maintainer's working copy: it is git-ignored on purpose and must never be committed or quoted wholesale into the repository. It is the source of truth for scope, decisions and architecture; read the relevant section before implementing anything, and do not re-open the decisions in its "Entscheidungen" table without asking.
+
+## Commands
+
+The maintainer's machine has no local PHP or Composer. Run everything through Docker (Docker Desktop must be running); the image is PHP 8.2 with the required extensions:
+
+```sh
+docker compose build php                         # once, or after Dockerfile changes
+docker compose run --rm php composer install
+docker compose run --rm php composer check       # full chain, same as CI
+```
+
+Individual steps (prefix with `docker compose run --rm php`):
+
+| Command | Purpose |
+| --- | --- |
+| `composer cs` / `composer cs:fix` | PHP-CS-Fixer check / fix |
+| `composer stan` | Warm the dev cache, then PHPStan at level max |
+| `composer deptrac` | Architecture rules |
+| `composer test` | All PHPUnit suites |
+| `vendor/bin/phpunit --testsuite unit` | One suite (`unit`, `integration`, `functional`) |
+| `vendor/bin/phpunit tests/Functional/KernelBootTest.php` | One file |
+| `vendor/bin/phpunit --filter testName` | One test |
+
+Notes:
+
+- `composer.json` pins `config.platform.php` to 8.2.0 so the lock file resolves for the lowest supported version. Do not raise it without changing the supported PHP range.
+- PHPStan reads the compiled dev container (`var/cache/dev/Fotokoha_Infrastructure_KernelDevDebugContainer.xml`); run it via `composer stan`, which warms the cache first.
+- The project sits on a Windows bind mount, so container runs are slow (the single kernel test takes about 15 s). That is not a hang.
+- Temporary files go into `.tmp/` in the project root (git-ignored).
+
+## What Fotokoha is
+
+A one-off upload tool for clubs: members open a time-limited link, agree to a rights declaration and upload photos and videos of an event from their phone. Each uploader sees only their own files. The admin collects the files by FTP from an `event/uploader/` folder structure. MIT-licensed open source.
+
+## Constraints that shape every design choice
+
+- **Target is plain PHP webspace without SSH** (All-Inkl, Hetzner). No CLI on the server, no Node, no daemons, no guaranteed cron. Anything that normally runs from the console (migrations, install, scheduled jobs) needs a web-triggered path. Releases ship as a ZIP that includes `vendor/` and built assets.
+- **Tiered hosting**: the base feature set must work with PHP 8.2+, PDO-MySQL, GD, fileinfo, mbstring, intl. Imagick and cron are optional extras detected at runtime; never make them required.
+- **Originals stay bit-identical.** Never rewrite an uploaded file (no embedded metadata, no re-encoding). Attribution goes into the per-uploader `README.md` and `.xmp` sidecar files. Only thumbnails are re-encoded.
+- **Originals are never served or executed.** They are stored outside the webroot; the app delivers only re-encoded thumbnails, and only to the owning session.
+- **"Collected" is inferred from the filesystem**: a file missing from storage means the admin fetched it by FTP. This check runs when listing files, so storage is not assumed to match the database.
+- **Scheduled work has a fallback**: the daily digest (22:00, configured time zone, only on days with uploads) and cleanup run via a cron URL with secret token, or otherwise on the first request after 22:00.
+
+## Architecture
+
+Symfony 7.4 LTS, PHP 8.2+, Doctrine ORM + Migrations (MySQL/MariaDB), hexagonal architecture. Namespace `Fotokoha\`.
+
+| Layer | Contains | May depend on |
+| --- | --- | --- |
+| `src/Domain` | Entities, value objects, business rules | nothing |
+| `src/Application` | Use cases as Command + Handler (`UseCase/`), port interfaces (`Port/`) | Domain |
+| `src/Infrastructure` | Adapters: HTTP controllers, Doctrine, storage, inspection, manifest, mail, thumbnails, installer | Application, Domain, libraries |
+
+Deptrac enforces these rules in CI (`deptrac.yaml`). It also defines a `Vendor` layer (Symfony, Doctrine, League, Twig, Psr, …) that only Infrastructure may use; when adding a library with a new root namespace, add it to that collector or the rule will not cover it. The kernel is `Fotokoha\Infrastructure\Kernel`. Only Application and Infrastructure are registered as services (`config/services.yaml`); Domain classes are never container services. Consequences:
+
+- Domain classes carry no framework or ORM attributes. Doctrine mappings are XML files in `Infrastructure/Persistence`.
+- Everything technical sits behind a port: `FileStorage` (Flysystem), `ChunkStore`, `FileInspector`, `ThumbnailGenerator`, `ManifestWriter`, `DigestMailer`, the repositories, and `Clock` / `TokenGenerator` / `NameGenerator`. New capabilities (S3, Google Drive, ClamAV, ffmpeg, exiftool) are additional adapters behind existing ports, not changes to the core.
+- Each business rule lives in exactly one place, in a value object or entity (`ValidityPeriod`, `ByteSize`, `StorageLimit`, `LinkToken`, `FileHash`, `MediaType`, `ConsentRecord`, `FolderName`, `StoredFileName`). Folder and file names are only ever produced through `FolderName` and `StoredFileName`; that is the path-traversal defence.
+
+Aggregates: `Event`, `UploaderSession`, `UploadedFile`, `AdminUser`. Fixed limits: link validity at most 30 days, 2 GB per file, 10 GB per uploader session, per-event total set by the admin. No upload without recorded consent.
+
+Upload path: Uppy in the browser, tus protocol, 5 MB chunks into `ChunkStore`. After the last chunk: inspect (signature and structure, not file extension), SHA-256, move to storage, rewrite the uploader's README and sidecars. The hash must be computed incrementally while chunks arrive; re-reading a 2 GB file at the end will hit webspace time limits. Limits are checked at upload creation (announced size) and again at completion (actual size).
+
+Frontend: Twig, Symfony AssetMapper, Uppy. No Node build step.
+
+## Testing strategy
+
+- `tests/Unit`: Domain and Application, using in-memory adapters instead of database and filesystem. Target at least 90 % coverage of these two layers.
+- `tests/Integration`: each adapter against the real technology (Doctrine against MariaDB, storage against a temp folder, inspectors against genuine and manipulated sample files).
+- `tests/Functional`: full flows over HTTP with Symfony `WebTestCase`.
+
+CI (GitHub Actions) runs on PHP 8.2, 8.3 and 8.4: PHPUnit, PHPStan at the highest level, Deptrac, PHP-CS-Fixer (Symfony standard), `composer audit`.
+
+## Conventions
+
+- Code, identifiers and repository docs are in English. The UI is German and English via Symfony Translation. The plan document and conversation with the maintainer are in German.
+- `final` and `readonly` by default. Small single-purpose classes. Descriptive names instead of comments; PHPDoc only where types alone do not show intent.
+- Work proceeds in the numbered work packages (0 to 10) from the plan. Each ends with green CI and a runnable state the maintainer reviews before the next one starts.
+- Security measures listed in the plan's "Sicherheitskonzept" table (hashed session tokens, cookie flags, CSP, separate `/admin` firewall, rate limiting, `.htaccess` in the storage folder) are requirements, not suggestions.

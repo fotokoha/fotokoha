@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+
+parameters:
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    # Use case handlers and adapters are services. The domain layer is plain
+    # PHP and is deliberately not registered in the container.
+    Fotokoha\Application\:
+        resource: '../src/Application/'
+
+    Fotokoha\Infrastructure\:
+        resource: '../src/Infrastructure/'
+        exclude:
+            - '../src/Infrastructure/Kernel.php'

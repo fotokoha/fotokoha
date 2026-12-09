@@ -1,0 +1,13 @@
+services:
+  php:
+    build:
+      context: docker/php
+      args:
+        PHP_VERSION: ${PHP_VERSION:-8.2}
+    volumes:
+      - .:/app
+      - composer-cache:/tmp/composer
+    working_dir: /app
+
+volumes:
+  composer-cache:

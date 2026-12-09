@@ -1,0 +1,72 @@
+# Contributing to Fotokoha
+
+Thank you for helping. Code, identifiers and documentation are written in
+English. The user interface is translated into German and English.
+
+## Setup
+
+```sh
+composer install
+```
+
+Without local PHP, prefix every command with `docker compose run --rm php`
+(after `docker compose build php`). To check another PHP version, build
+with `PHP_VERSION=8.4 docker compose build php`.
+
+## Checks
+
+A pull request can only be merged when the whole chain is green.
+
+| Command | What it does |
+| --- | --- |
+| `composer check` | Everything below, in order |
+| `composer cs` | Code style check (PHP-CS-Fixer, Symfony standard) |
+| `composer cs:fix` | Fix code style |
+| `composer stan` | Static analysis (PHPStan, level max) |
+| `composer deptrac` | Architecture rules |
+| `composer test` | All tests |
+
+Run a subset of the tests:
+
+```sh
+vendor/bin/phpunit --testsuite unit
+vendor/bin/phpunit tests/Functional/KernelBootTest.php
+vendor/bin/phpunit --filter testKernelBootsInTestEnvironment
+```
+
+## Architecture rules
+
+Fotokoha uses a hexagonal architecture. Deptrac enforces it.
+
+| Layer | Contains | May depend on |
+| --- | --- | --- |
+| `src/Domain` | Entities, value objects, business rules | nothing |
+| `src/Application` | Use cases (command + handler), port interfaces | Domain |
+| `src/Infrastructure` | Adapters: HTTP, Doctrine, storage, mail, … | Application, Domain, libraries |
+
+- Domain and Application never reference Symfony, Doctrine or any other
+  library. If you need something technical, define a port in
+  `src/Application/Port` and implement it in `src/Infrastructure`.
+- A business rule lives in exactly one place: a value object or an entity.
+- Doctrine mappings are XML files, so domain classes stay free of
+  attributes.
+
+## Code style
+
+- `declare(strict_types=1)` in every file.
+- Classes are `final` and properties `readonly` unless there is a reason.
+- Small classes with one job. Prefer descriptive names over comments; add
+  PHPDoc only where types alone do not show the intent.
+
+## Tests
+
+- `tests/Unit`: Domain and Application, with in-memory adapters. No
+  database, no filesystem.
+- `tests/Integration`: one adapter against the real technology.
+- `tests/Functional`: full flows over HTTP.
+
+## Constraints to keep in mind
+
+Fotokoha targets shared webspace without SSH. Nothing may require a
+console command, Node, a daemon or a guaranteed cron job on the server.
+Uploaded originals are never modified, never served and never executed.
