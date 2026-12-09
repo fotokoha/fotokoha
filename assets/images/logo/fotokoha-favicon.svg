@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" role="img" aria-labelledby="title desc">
+<title id="title">Fotokoha</title><desc id="desc">Fotokoha Logo – gemeinsam erinnern.</desc>
+<rect width="500" height="500" rx="105" fill="#142B3B"/>
+<path d="M250 55 L390 82 L380 225 L250 275 L120 225 L110 82Z" fill="#F2A51A"/>
+<circle cx="250" cy="135" r="22" fill="#FFFFFF"/><circle cx="205" cy="162" r="16" fill="#FFFFFF"/><circle cx="295" cy="162" r="16" fill="#FFFFFF"/>
+<path d="M190 220 Q190 177 250 177 Q310 177 310 220Z" fill="#FFFFFF"/>
+<path d="M55 240 L235 300 L230 430 L75 385Z" fill="#168C88"/><path d="M265 300 L445 240 L425 385 L270 430Z" fill="#EF604C"/>
+<path d="M90 365 L145 295 L195 375Z" fill="#FFFFFF"/><path d="M310 320 L385 365 L310 410Z" fill="#FFFFFF"/>
+</svg>

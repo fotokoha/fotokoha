@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" role="img" aria-labelledby="title desc">
+<title id="title">Fotokoha</title><desc id="desc">Fotokoha Logo – gemeinsam erinnern.</desc>
+<rect x="0" y="0" width="500" height="500" rx="92" fill="#142B3B"/><g transform="translate(5,52) scale(.98)">
+<g stroke="none">
+  <!-- community panel -->
+  <path fill="#F2A51A" d="M142 18 Q148 12 160 10 L330 0 Q350 -1 353 19 L361 174 Q362 191 345 198 L250 237 L145 195 Q130 189 130 171 L130 39 Q130 23 142 18Z"/>
+  <!-- left photo panel -->
+  <path fill="#168C88" d="M16 166 Q16 149 31 143 L119 107 L133 187 L246 236 L251 356 Q251 376 231 371 L31 318 Q15 314 15 296Z"/>
+  <!-- right video panel -->
+  <path fill="#EF604C" d="M384 107 L470 143 Q485 149 485 166 L485 296 Q485 314 469 318 L269 371 Q249 376 249 356 L254 236 L367 187Z"/>
+</g>
+<!-- white separation seams -->
+<path d="M28 148 Q20 156 37 164 L246 250" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/>
+<path d="M472 148 Q480 156 463 164 L254 250" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/>
+<path d="M250 246 L250 356" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"/>
+<!-- people -->
+<g fill="#FFFFFF">
+  <circle cx="250" cy="68" r="20"/>
+  <circle cx="190" cy="91" r="16"/>
+  <circle cx="310" cy="91" r="16"/>
+  <path d="M201 148 Q201 112 250 112 Q299 112 299 148 L299 160 Q250 177 201 160Z"/>
+  <path d="M158 151 Q158 124 188 121 Q199 121 207 128 Q192 145 192 166 L158 159Z"/>
+  <path d="M342 151 Q342 124 312 121 Q301 121 293 128 Q308 145 308 166 L342 159Z"/>
+</g>
+<!-- landscape -->
+<g fill="#FFFFFF">
+  <circle cx="112" cy="235" r="13"/>
+  <path d="M42 298 L105 218 Q111 210 118 219 L151 263 L170 241 Q177 232 184 242 L225 314 Q229 322 218 319 L49 309 Q37 308 42 298Z"/>
+</g>
+<!-- play -->
+<path fill="#FFFFFF" d="M321 222 Q315 218 315 230 L315 296 Q315 308 326 301 L390 267 Q401 261 390 254Z"/>
+</g>
+</svg>
