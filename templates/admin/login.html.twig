@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'login.title'|trans }}{% endblock %}
+{% block main_class %}site-main--narrow{% endblock %}
+
+{% block body %}
+    <h1>{{ 'login.title'|trans }}</h1>
+
+    {% if error %}
+        <p class="notice notice--error" role="alert">{{ error.messageKey|trans(error.messageData, 'security') }}</p>
+    {% endif %}
+
+    <form method="post" action="{{ path('admin_login') }}" class="card">
+        <div class="field">
+            <label for="email">{{ 'login.email'|trans }}</label>
+            <input type="email" id="email" name="email" value="{{ lastEmail }}" autocomplete="username" required autofocus>
+        </div>
+        <div class="field">
+            <label for="password">{{ 'login.password'|trans }}</label>
+            <input type="password" id="password" name="password" autocomplete="current-password" required>
+        </div>
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+        <button type="submit" class="button">{{ 'login.submit'|trans }}</button>
+    </form>
+{% endblock %}

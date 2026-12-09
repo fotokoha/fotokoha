@@ -24,3 +24,8 @@
 
 # Local planning document, deliberately not part of the repository
 /Fotokoha*Umsetzungsplan.md
+
+###> symfony/asset-mapper ###
+/public/assets/
+/assets/vendor/
+###< symfony/asset-mapper ###

@@ -1,0 +1,49 @@
+{% extends 'admin/_layout.html.twig' %}
+
+{% block title %}{{ 'account.list.title'|trans }}{% endblock %}
+
+{% block body %}
+    <div class="page-head">
+        <h1>{{ 'account.list.title'|trans }}</h1>
+        <a class="button" href="{{ path('admin_account_new') }}">{{ 'account.list.new'|trans }}</a>
+    </div>
+
+    <div class="card">
+        <ul class="account-list">
+            {% for admin in admins %}
+                {% set own = admin.id.value == ownId %}
+                <li>
+                    <div class="account-list__who">
+                        <strong>{{ admin.email.value }}</strong>
+                        <span class="muted">
+                            {%- if own %}{{ 'account.list.you'|trans }} · {% endif -%}
+                            {{ (admin.receivesDigest ? 'account.list.digest_on' : 'account.list.digest_off')|trans }}
+                        </span>
+                    </div>
+                    <div class="actions">
+                        <form method="post" action="{{ path('admin_account_digest', {id: admin.id.value}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('account-digest') }}">
+                            <input type="hidden" name="subscribed" value="{{ admin.receivesDigest ? '0' : '1' }}">
+                            <button type="submit" class="button button--secondary">
+                                {{ (admin.receivesDigest ? 'account.list.digest_disable' : 'account.list.digest_enable')|trans }}
+                                <span class="visually-hidden">{{ 'account.list.for'|trans({'%email%': admin.email.value}) }}</span>
+                            </button>
+                        </form>
+                        {% if own %}
+                            <a class="button button--secondary" href="{{ path('admin_account_password') }}">{{ 'account.list.change_password'|trans }}</a>
+                        {% endif %}
+                        {% if admins|length > 1 %}
+                            <form method="post" action="{{ path('admin_account_remove', {id: admin.id.value}) }}" data-confirm="{{ 'account.list.remove_confirm'|trans({'%email%': admin.email.value}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('account-remove') }}">
+                                <button type="submit" class="button button--danger">
+                                    {{ 'account.list.remove'|trans }}
+                                    <span class="visually-hidden">{{ 'account.list.for'|trans({'%email%': admin.email.value}) }}</span>
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endblock %}

@@ -1,0 +1,153 @@
+layout:
+    skip_to_content: Zum Inhalt springen
+    footer: Fotokoha – Fotos und Videos einer Veranstaltung einsammeln.
+    nav:
+        label: Verwaltung
+        events: Veranstaltungen
+        accounts: Konten
+        logout: Abmelden
+
+action:
+    save: Speichern
+    cancel: Abbrechen
+
+home:
+    title: Fotos und Videos hochladen
+    heading: Fotos und Videos hochladen
+    intro: Hier sammelt ein Verein die Fotos und Videos einer Veranstaltung ein.
+    link_hint: Zum Hochladen brauchst du den Link, den du vom Verein bekommen hast. Öffne ihn bitte direkt.
+    admin_login: Zur Verwaltung
+
+login:
+    title: Anmelden
+    email: E-Mail-Adresse
+    password: Passwort
+    submit: Anmelden
+
+dashboard:
+    title: Veranstaltungen
+    new_event: Veranstaltung anlegen
+    empty: Es gibt noch keine Veranstaltung. Lege die erste an, um einen Upload-Link zu erhalten.
+
+event:
+    status:
+        open: Upload offen
+        closed: Geschlossen
+        expired: Abgelaufen
+    fact:
+        date: Datum
+        valid_until: Link gültig bis
+        uploaders: Hochladende
+        files: Dateien
+        files_waiting: '%count% zum Abholen|%count% zum Abholen'
+        files_collected: '%count% abgeholt'
+        storage: Speicher
+        storage_of: '%used% von %limit%'
+    field:
+        title: Titel
+        date: Datum der Veranstaltung
+        folder: Zielordner
+        folder_help: 'Ordner auf dem Webspace, aus dem du die Dateien per FTP abholst. Erlaubt sind Kleinbuchstaben, Ziffern, Punkt, Binde- und Unterstrich. Leer lassen, um ihn aus Datum und Titel zu bilden.'
+        valid_until: Link gültig bis
+        valid_until_help: 'Höchstens %days% Tage ab heute.'
+        valid_until_extend_help: 'Der Link lässt sich verlängern, höchstens bis %latest% Uhr. Verkürzen geht nicht; schließe die Veranstaltung stattdessen.'
+        total_limit: Speicherplatz für diese Veranstaltung (GB)
+        total_limit_help: Ist diese Menge erreicht, werden keine weiteren Dateien angenommen.
+        rights_text: Rechteerklärung
+        rights_text_help: Diesem Text müssen alle zustimmen, bevor sie etwas hochladen. Bitte an euren Verein anpassen.
+        rights_text_edit_help: Eine Änderung gilt nur für neue Hochladende. Wer schon zugestimmt hat, bleibt bei dem Text, dem zugestimmt wurde.
+    default_rights_text: |-
+        Ich habe die hochgeladenen Fotos und Videos selbst aufgenommen oder darf über sie verfügen.
+
+        Ich räume dem Verein das einfache, zeitlich und räumlich unbeschränkte Recht ein, die Aufnahmen für die Vereinsarbeit zu nutzen, insbesondere auf der Website, in sozialen Medien, in der Presse und in Drucksachen des Vereins. Die Aufnahmen dürfen dafür bearbeitet und zugeschnitten werden.
+
+        Soweit erkennbare Personen abgebildet sind, ist mir kein Widerspruch dieser Personen gegen eine Veröffentlichung bekannt.
+
+        Ich möchte bei einer Veröffentlichung mit dem unten angegebenen Namen genannt werden.
+    error:
+        folder_required: Aus dem Titel lässt sich kein Ordnername bilden. Bitte gib einen Zielordner an.
+        valid_until_past: Der Zeitpunkt muss in der Zukunft liegen.
+        valid_until_too_long: 'Der Link darf höchstens %days% Tage gültig sein.'
+        valid_until_shorter: Die Gültigkeit lässt sich nur verlängern. Zum vorzeitigen Beenden schließe die Veranstaltung.
+    flash:
+        created: Die Veranstaltung ist angelegt.
+        saved: Die Änderungen sind gespeichert.
+        closed: Die Veranstaltung ist geschlossen. Der Link nimmt keine Uploads mehr an.
+    new:
+        title: Veranstaltung anlegen
+        submit: Anlegen
+    edit:
+        title: '„%title%“ bearbeiten'
+    show:
+        facts: Überblick
+        share_heading: Link weitergeben
+        share_intro: 'Diesen Text kannst du kopieren und zum Beispiel in die Vereinsgruppe schicken:'
+        share_text: 'Fotos und Videos von „%title%“ hochladen: %link% – gültig bis %until% Uhr'
+        copy: Text kopieren
+        copied: Kopiert
+        closed_notice: Diese Veranstaltung ist geschlossen. Der Link nimmt keine Uploads mehr an.
+        expired_notice: Der Link ist abgelaufen. Du kannst ihn über „Bearbeiten“ verlängern, solange die Höchstdauer nicht erreicht ist.
+        collect_heading: Dateien abholen
+        collect_intro: 'Die Dateien liegen im Ablageordner auf dem Webspace, je Person in einem eigenen Unterordner:'
+        collect_hint: Verschiebe sie per FTP auf deinen Rechner. Was nicht mehr im Ordner liegt, gilt als abgeholt.
+        edit: Bearbeiten
+        close: Veranstaltung schließen
+        close_confirm: Veranstaltung wirklich schließen? Der Link nimmt dann keine Uploads mehr an. Das lässt sich nicht rückgängig machen.
+        back: Zur Übersicht
+
+account:
+    field:
+        email: E-Mail-Adresse
+        password: Passwort
+        password_help: 'Mindestens %count% Zeichen.'
+        receives_digest: Erhält die tägliche Zusammenfassung per E-Mail
+        current_password: Aktuelles Passwort
+        new_password: Neues Passwort
+        repeat_password: Neues Passwort wiederholen
+    flash:
+        created: Das Konto ist angelegt.
+        saved: Die Änderung ist gespeichert.
+        removed: Das Konto ist entfernt.
+        password_changed: Das Passwort ist geändert. Bitte melde dich neu an.
+    list:
+        title: Konten
+        new: Konto anlegen
+        you: Das bist du
+        digest_on: erhält die tägliche Zusammenfassung
+        digest_off: keine tägliche Zusammenfassung
+        digest_enable: Zusammenfassung einschalten
+        digest_disable: Zusammenfassung ausschalten
+        for: 'für %email%'
+        change_password: Passwort ändern
+        remove: Entfernen
+        remove_confirm: 'Konto %email% wirklich entfernen?'
+    new:
+        title: Konto anlegen
+        submit: Anlegen
+    password:
+        title: Passwort ändern
+        intro: Nach der Änderung wirst du abgemeldet und meldest dich mit dem neuen Passwort an.
+
+error:
+    generic: Das hat nicht geklappt. Bitte versuche es noch einmal.
+    invalid_input: Eine Eingabe ist ungültig. Bitte prüfe die Felder.
+    folder_in_use: Diesen Zielordner verwendet schon eine andere Veranstaltung.
+    email_in_use: Für diese E-Mail-Adresse gibt es schon ein Konto.
+    last_admin: Das letzte Konto lässt sich nicht entfernen.
+    weak_password: Das Passwort ist zu kurz.
+    event_closed: Eine geschlossene Veranstaltung lässt sich nicht mehr ändern.
+
+error_page:
+    home: Zur Startseite
+    '404':
+        title: Seite nicht gefunden
+        heading: Hier gibt es kein Foto
+        text: Diese Adresse gibt es nicht oder nicht mehr. Wenn du etwas hochladen möchtest, öffne bitte den Link, den du vom Verein bekommen hast.
+    '403':
+        title: Kein Zugriff
+        heading: Kein Zugriff
+        text: Diese Aktion ist nicht erlaubt oder die Seite war zu lange geöffnet. Bitte lade die vorherige Seite neu und versuche es noch einmal.
+    generic:
+        title: Fehler
+        heading: Da ist etwas schiefgegangen
+        text: Bitte versuche es in ein paar Minuten noch einmal.

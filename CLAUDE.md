@@ -4,7 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-Work packages 0 (skeleton, tooling, CI), 1 (Domain), 2 (use cases, ports, in-memory adapters) and 3 (Doctrine persistence) are done. Domain and Application are complete for version 1; of the Infrastructure only persistence exists, so nothing is reachable over HTTP yet. Work package 4 (admin area) is next.
+Work packages 0 (skeleton, tooling, CI), 1 (Domain), 2 (use cases, ports, in-memory adapters), 3 (Doctrine persistence) and 4 (admin area) are done. The admin area under `/admin` works end to end: login, accounts, creating, revising, extending and closing events, the text to pass on, the overview. The uploader side does not exist yet; the `/u/<token>` link in the share text leads nowhere until work package 5 (uploader entry), which is next.
+
+Ports still without a real adapter: `NameGenerator`, `ChunkStore`, `FileInspector`, `ManifestWriter`, `DigestMailer`. `ThumbnailGenerator` is bound to the stand-in `NoThumbnailGenerator` until work package 7. The container compiles regardless because nothing reachable needs them yet; whoever adds the first controller that does must add the adapter.
 
 The repository is https://github.com/sh-si/fotokoha.
 
@@ -31,6 +33,7 @@ Individual steps (prefix with `docker compose run --rm php`):
 | `composer test:unit` | Unit suite only, needs no database |
 | `composer db:test` | Create and migrate the test database (`fotokoha_test`) |
 | `bin/console doctrine:migrations:diff` | Generate a migration after changing a mapping |
+| `bin/console fotokoha:admin:create <email>` | Create an admin account (asks for the password) |
 | `vendor/bin/phpunit --testsuite unit` | One suite (`unit`, `integration`, `functional`) |
 | `vendor/bin/phpunit tests/Functional/KernelBootTest.php` | One file |
 | `vendor/bin/phpunit --filter testName` | One test |
@@ -103,6 +106,18 @@ Persistence conventions (`src/Infrastructure/Persistence`):
 - Columns holding ids, tokens, hashes and storage names are `ascii_bin`. Link tokens are case-sensitive; a case-insensitive collation would make different tokens collide.
 - Repositories flush on every `save()`/`remove()`. There is no unit of work spanning a use case.
 - After changing a mapping, generate a migration and keep it; `testTheMigrationsProduceExactlyTheMappedSchema` fails when mappings and migrations diverge. Migrations must run on both MySQL 8 and MariaDB, and on the server they are executed from the admin area, not the console.
+
+HTTP conventions (`src/Infrastructure/Http`, `templates/`, `translations/`):
+
+- Controllers only translate between HTTP and commands. They catch `InvalidValue`, `RuleViolation` and `ApplicationError` and show the text chosen by `UserMessage::keyFor()`; exception messages are for developers and never reach the page.
+- Symfony Security knows an admin only as `Security\AdminIdentity`, built from the domain's `AdminUser`. The provider reloads it on every request, so a removed account or a changed password ends the session at once.
+- The `/admin` firewall has form login with CSRF, logout by POST with CSRF, and login throttling (5 attempts per 15 minutes). Every state-changing action is a POST with a CSRF token; there are no state-changing GET routes.
+- Moments are shown and entered in the club's zone (`APP_TIMEZONE`, parameter `app.timezone`, bound as `string $timezone`). Calendar dates are formatted with `timezone=false` so they never shift by a day.
+- All user-facing text is a translation key (`translations/messages.de.yaml`, constraint messages in `validators.de.yaml`). German only until work package 10 adds English.
+- Forms use `templates/form/theme.html.twig`: label, help, errors, then the control, tied together with `aria-describedby` and `aria-invalid`.
+- Pages follow the maintainer's web standards: one `h1`, skip link, 16 px base font, 44 px tap targets, colours only through the CSS variables in `assets/styles/app.css` (light and dark via `prefers-color-scheme`, no toggle), no external resources, JavaScript only as enhancement. Every response carries `X-Robots-Tag: noindex, nofollow`.
+- Error pages (`templates/bundles/TwigBundle/Exception/`) use the site layout and are only rendered with debug off; `LoginTest` covers the 404 that way.
+- Functional tests extend `tests/Functional/Admin/AdminWebTestCase`. They are slow on the Windows bind mount (about 7 minutes for the suite).
 
 Aggregates: `Event`, `UploaderSession`, `UploadedFile`, `AdminUser`. Fixed limits: link validity at most 30 days, 2 GB per file, 10 GB per uploader session, per-event total set by the admin. No upload without recorded consent.
 

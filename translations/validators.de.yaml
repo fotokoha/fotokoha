@@ -1,0 +1,7 @@
+event:
+    error:
+        folder_characters: 'Erlaubt sind Kleinbuchstaben, Ziffern, Punkt, Binde- und Unterstrich; das erste Zeichen ist ein Buchstabe oder eine Ziffer.'
+account:
+    error:
+        current_password: Das aktuelle Passwort stimmt nicht.
+        password_mismatch: Die beiden Passwörter stimmen nicht überein.

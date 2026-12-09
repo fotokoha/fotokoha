@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+
+{% block brand_route %}admin_dashboard{% endblock %}
+
+{% block navigation %}
+    {% set route = app.request.attributes.get('_route') %}
+    <nav class="site-nav" aria-label="{{ 'layout.nav.label'|trans }}">
+        <ul>
+            <li><a href="{{ path('admin_dashboard') }}"{% if route starts with 'admin_dashboard' or route starts with 'admin_event' %} aria-current="page"{% endif %}>{{ 'layout.nav.events'|trans }}</a></li>
+            <li><a href="{{ path('admin_accounts') }}"{% if route starts with 'admin_account' %} aria-current="page"{% endif %}>{{ 'layout.nav.accounts'|trans }}</a></li>
+            <li>
+                <form method="post" action="{{ path('admin_logout') }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                    <button type="submit">{{ 'layout.nav.logout'|trans }}</button>
+                </form>
+            </li>
+        </ul>
+    </nav>
+{% endblock %}

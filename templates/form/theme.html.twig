@@ -1,0 +1,49 @@
+{% use 'form_div_layout.html.twig' %}
+
+{# Label, help and errors come before the control and are tied to it with
+   aria-describedby, so screen readers announce them with the field. #}
+{% block form_row -%}
+    {%- set described_by = [] -%}
+    {%- if help is not empty -%}{%- set described_by = described_by|merge([id ~ '_help']) -%}{%- endif -%}
+    {%- if errors|length > 0 -%}{%- set described_by = described_by|merge([id ~ '_errors']) -%}{%- endif -%}
+    {%- set extra = described_by is empty ? {} : {'aria-describedby': described_by|join(' ')} -%}
+    {%- if errors|length > 0 -%}{%- set extra = extra|merge({'aria-invalid': 'true'}) -%}{%- endif -%}
+    {%- set widget_attr = {attr: attr|merge(extra)} -%}
+    <div class="field">
+        {{- form_label(form) -}}
+        {{- form_help(form) -}}
+        {{- form_errors(form) -}}
+        {{- form_widget(form, widget_attr) -}}
+    </div>
+{%- endblock form_row %}
+
+{% block checkbox_row -%}
+    <div class="field field--checkbox">
+        {{- form_widget(form) -}}
+        <div>
+            {{- form_label(form) -}}
+            {{- form_errors(form) -}}
+        </div>
+    </div>
+{%- endblock checkbox_row %}
+
+{% block repeated_row -%}
+    {{- form_errors(form) -}}
+    {{- block('form_rows') -}}
+{%- endblock repeated_row %}
+
+{% block form_help -%}
+    {%- if help is not empty -%}
+        <p id="{{ id }}_help" class="field__help">{{ help|trans(help_translation_parameters, translation_domain) }}</p>
+    {%- endif -%}
+{%- endblock form_help %}
+
+{% block form_errors -%}
+    {%- if errors|length > 0 -%}
+        <ul {% if form.parent is not null %}id="{{ id }}_errors" class="field__errors"{% else %}class="form-errors" role="alert"{% endif %}>
+            {%- for error in errors -%}
+                <li>{{ error.message }}</li>
+            {%- endfor -%}
+        </ul>
+    {%- endif -%}
+{%- endblock form_errors %}

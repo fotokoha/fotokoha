@@ -1,0 +1,19 @@
+{% extends 'admin/_layout.html.twig' %}
+
+{% block title %}{{ 'account.new.title'|trans }}{% endblock %}
+{% block main_class %}site-main--narrow{% endblock %}
+
+{% block body %}
+    <h1>{{ 'account.new.title'|trans }}</h1>
+
+    {{ form_start(form, {attr: {class: 'card'}}) }}
+        {{ form_errors(form) }}
+        {{ form_row(form.email) }}
+        {{ form_row(form.password) }}
+        {{ form_row(form.receivesDigest) }}
+        <div class="actions">
+            <button type="submit" class="button">{{ 'account.new.submit'|trans }}</button>
+            <a class="button button--secondary" href="{{ path('admin_accounts') }}">{{ 'action.cancel'|trans }}</a>
+        </div>
+    {{ form_end(form) }}
+{% endblock %}

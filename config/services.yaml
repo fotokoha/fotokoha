@@ -1,11 +1,18 @@
 # yaml-language-server: $schema=../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
 
 parameters:
+    # The zone the club lives in: used for display, form input and the
+    # hour of the daily digest. Moments are stored in UTC.
+    app.timezone: '%env(APP_TIMEZONE)%'
+    app.storage_dir: '%env(resolve:STORAGE_DIR)%'
 
 services:
     _defaults:
         autowire: true
         autoconfigure: true
+        bind:
+            string $timezone: '%app.timezone%'
+            string $storageDir: '%app.storage_dir%'
 
     # Use case handlers and adapters are services. The domain layer is plain
     # PHP and is deliberately not registered in the container.
@@ -19,3 +26,4 @@ services:
             - '../src/Infrastructure/Persistence/AppState/AppStateEntry.php'
             - '../src/Infrastructure/Persistence/Migrations/'
             - '../src/Infrastructure/Persistence/Type/'
+            - '../src/Infrastructure/Http/Security/AdminIdentity.php'

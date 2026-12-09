@@ -1,0 +1,52 @@
+{% extends 'admin/_layout.html.twig' %}
+
+{% set event = overview.event %}
+
+{% block title %}{{ event.title }}{% endblock %}
+
+{% block body %}
+    <div class="page-head">
+        <h1>{{ event.title }}</h1>
+        {{ include('admin/event/_status.html.twig', {overview: overview}) }}
+    </div>
+
+    <section class="card" aria-labelledby="facts-heading">
+        <h2 id="facts-heading" class="visually-hidden">{{ 'event.show.facts'|trans }}</h2>
+        {{ include('admin/event/_facts.html.twig', {overview: overview}) }}
+    </section>
+
+    {% if overview.acceptingUploads %}
+        <section class="card" aria-labelledby="share-heading">
+            <h2 id="share-heading">{{ 'event.show.share_heading'|trans }}</h2>
+            <p><label for="share-text">{{ 'event.show.share_intro'|trans }}</label></p>
+            <textarea id="share-text" class="share-text" rows="6" readonly>{{ 'event.show.share_text'|trans({
+                '%title%': event.title,
+                '%link%': uploadLink,
+                '%until%': event.validity.endsAt|format_datetime('medium', 'short', locale=app.locale),
+            }) }}</textarea>
+            <div class="actions">
+                <button type="button" class="button" data-copy-from="share-text" data-copied-label="{{ 'event.show.copied'|trans }}" hidden>{{ 'event.show.copy'|trans }}</button>
+            </div>
+        </section>
+    {% else %}
+        <p class="notice notice--error">{{ (event.status.value == 'closed' ? 'event.show.closed_notice' : 'event.show.expired_notice')|trans }}</p>
+    {% endif %}
+
+    <section class="card" aria-labelledby="collect-heading">
+        <h2 id="collect-heading">{{ 'event.show.collect_heading'|trans }}</h2>
+        <p>{{ 'event.show.collect_intro'|trans }}</p>
+        <p class="path">{{ event.folder.value }}/</p>
+        <p class="muted">{{ 'event.show.collect_hint'|trans }}</p>
+    </section>
+
+    <div class="actions">
+        {% if event.status.value == 'open' %}
+            <a class="button button--secondary" href="{{ path('admin_event_edit', {id: event.id.value}) }}">{{ 'event.show.edit'|trans }}</a>
+            <form method="post" action="{{ path('admin_event_close', {id: event.id.value}) }}" data-confirm="{{ 'event.show.close_confirm'|trans }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('close-event') }}">
+                <button type="submit" class="button button--danger">{{ 'event.show.close'|trans }}</button>
+            </form>
+        {% endif %}
+        <a class="button button--secondary" href="{{ path('admin_dashboard') }}">{{ 'event.show.back'|trans }}</a>
+    </div>
+{% endblock %}

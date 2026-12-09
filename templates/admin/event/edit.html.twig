@@ -1,0 +1,22 @@
+{% extends 'admin/_layout.html.twig' %}
+
+{% block title %}{{ 'event.edit.title'|trans({'%title%': event.title}) }}{% endblock %}
+
+{% block body %}
+    <h1>{{ 'event.edit.title'|trans({'%title%': event.title}) }}</h1>
+
+    {{ form_start(form, {attr: {class: 'card'}}) }}
+        {{ form_errors(form) }}
+        {{ form_row(form.title) }}
+        {{ form_row(form.validUntil, {
+            help: 'event.field.valid_until_extend_help',
+            help_translation_parameters: {'%latest%': latestPossibleEnd|format_datetime('medium', 'short', locale=app.locale)},
+        }) }}
+        {{ form_row(form.totalLimitGb) }}
+        {{ form_row(form.rightsText, {help: 'event.field.rights_text_edit_help'}) }}
+        <div class="actions">
+            <button type="submit" class="button">{{ 'action.save'|trans }}</button>
+            <a class="button button--secondary" href="{{ path('admin_event_show', {id: event.id.value}) }}">{{ 'action.cancel'|trans }}</a>
+        </div>
+    {{ form_end(form) }}
+{% endblock %}

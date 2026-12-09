@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'home.title'|trans }}{% endblock %}
+{% block main_class %}site-main--narrow{% endblock %}
+
+{% block body %}
+    <h1>{{ 'home.heading'|trans }}</h1>
+    <p>{{ 'home.intro'|trans }}</p>
+    <p>{{ 'home.link_hint'|trans }}</p>
+    <p><a class="button button--secondary" href="{{ path('admin_login') }}">{{ 'home.admin_login'|trans }}</a></p>
+{% endblock %}

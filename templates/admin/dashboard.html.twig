@@ -1,0 +1,29 @@
+{% extends 'admin/_layout.html.twig' %}
+
+{% block title %}{{ 'dashboard.title'|trans }}{% endblock %}
+
+{% block body %}
+    <div class="page-head">
+        <h1>{{ 'dashboard.title'|trans }}</h1>
+        <a class="button" href="{{ path('admin_event_new') }}">{{ 'dashboard.new_event'|trans }}</a>
+    </div>
+
+    {% if overviews is empty %}
+        <div class="card">
+            <p>{{ 'dashboard.empty'|trans }}</p>
+        </div>
+    {% else %}
+        <ul class="event-list">
+            {% for overview in overviews %}
+                {% set event = overview.event %}
+                <li class="card">
+                    <div class="event-card__head">
+                        <h2><a href="{{ path('admin_event_show', {id: event.id.value}) }}">{{ event.title }}</a></h2>
+                        {{ include('admin/event/_status.html.twig', {overview: overview}) }}
+                    </div>
+                    {{ include('admin/event/_facts.html.twig', {overview: overview}) }}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}

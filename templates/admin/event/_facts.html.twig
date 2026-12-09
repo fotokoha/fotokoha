@@ -1,0 +1,26 @@
+{% set event = overview.event %}
+<dl class="facts">
+    <div>
+        <dt>{{ 'event.fact.date'|trans }}</dt>
+        <dd class="nowrap">{{ event.date|format_date('medium', locale=app.locale, timezone=false) }}</dd>
+    </div>
+    <div>
+        <dt>{{ 'event.fact.valid_until'|trans }}</dt>
+        <dd><span class="nowrap">{{ event.validity.endsAt|format_datetime('medium', 'short', locale=app.locale) }}</span></dd>
+    </div>
+    <div>
+        <dt>{{ 'event.fact.uploaders'|trans }}</dt>
+        <dd>{{ overview.uploaders }}</dd>
+    </div>
+    <div>
+        <dt>{{ 'event.fact.files'|trans }}</dt>
+        <dd>
+            {{ 'event.fact.files_waiting'|trans({'%count%': overview.storedFiles}) }}
+            {%- if overview.collectedFiles > 0 %}, {{ 'event.fact.files_collected'|trans({'%count%': overview.collectedFiles}) }}{% endif %}
+        </dd>
+    </div>
+    <div>
+        <dt>{{ 'event.fact.storage'|trans }}</dt>
+        <dd>{{ 'event.fact.storage_of'|trans({'%used%': overview.storedBytes|bytes(app.locale), '%limit%': event.totalLimit.maximum|bytes(app.locale)}) }}</dd>
+    </div>
+</dl>

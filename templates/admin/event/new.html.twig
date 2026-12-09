@@ -1,0 +1,21 @@
+{% extends 'admin/_layout.html.twig' %}
+
+{% block title %}{{ 'event.new.title'|trans }}{% endblock %}
+
+{% block body %}
+    <h1>{{ 'event.new.title'|trans }}</h1>
+
+    {{ form_start(form, {attr: {class: 'card', novalidate: false}}) }}
+        {{ form_errors(form) }}
+        {{ form_row(form.title) }}
+        {{ form_row(form.date) }}
+        {{ form_row(form.folder) }}
+        {{ form_row(form.validUntil) }}
+        {{ form_row(form.totalLimitGb) }}
+        {{ form_row(form.rightsText) }}
+        <div class="actions">
+            <button type="submit" class="button">{{ 'event.new.submit'|trans }}</button>
+            <a class="button button--secondary" href="{{ path('admin_dashboard') }}">{{ 'action.cancel'|trans }}</a>
+        </div>
+    {{ form_end(form) }}
+{% endblock %}

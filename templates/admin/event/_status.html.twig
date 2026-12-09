@@ -1,0 +1,7 @@
+{% if overview.acceptingUploads %}
+    <span class="badge badge--open">{{ 'event.status.open'|trans }}</span>
+{% elseif overview.event.status.value == 'closed' %}
+    <span class="badge badge--closed">{{ 'event.status.closed'|trans }}</span>
+{% else %}
+    <span class="badge badge--closed">{{ 'event.status.expired'|trans }}</span>
+{% endif %}

@@ -1,0 +1,6 @@
+# Session-based CSRF tokens: they work without JavaScript and without
+# relying on Origin headers.
+framework:
+    csrf_protection: ~
+    form:
+        csrf_protection: ~
