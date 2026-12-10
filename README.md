@@ -8,7 +8,7 @@ everything by FTP from an `event/uploader/` folder structure.
 Fotokoha runs on plain PHP webspace without SSH and is free software under
 the GNU Affero General Public License, version 3 or later.
 
-> **Status:** release candidate for version 1.0. The software is complete; the tests on real webspace with real phones ([checklist](docs/release-checklist.md)) are still to be done, and no release has been published yet.
+> **Status:** version 1.0 is released. Download the ZIP from the [releases](https://github.com/fotokoha/fotokoha/releases); what changed is in the [changelog](CHANGELOG.md).
 
 ## Documentation
 

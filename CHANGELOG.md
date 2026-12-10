@@ -8,12 +8,12 @@ Entries marked **Update note** need attention when updating.
 
 ## Unreleased
 
-First public version. Nothing has been released yet; this section becomes
-1.0.0.
+Nothing yet.
 
-Licensed under the GNU Affero General Public License, version 3 or later
-(earlier development snapshots said MIT; no release was published under
-it).
+## 1.0.0 – 2026-12-10
+
+First public version, licensed under the GNU Affero General Public
+License, version 3 or later.
 
 ### Added
 
