@@ -1,0 +1,25 @@
+{{ 'mail.digest.greeting'|trans }}
+
+{{ 'mail.digest.intro'|trans({
+    '%from%': digest.from|format_datetime('medium', 'short', locale=locale),
+    '%until%': digest.until|format_datetime('medium', 'short', locale=locale),
+}) }}
+{% for event in digest.events %}
+
+{{ event.eventTitle }}
+- {{ 'mail.digest.new_uploaders'|trans }}: {{ event.newUploaders }}
+- {{ 'mail.digest.new_files'|trans }}: {{ event.newFiles }} ({{ event.newBytes|bytes(locale) }})
+- {{ 'mail.digest.stored'|trans }}: {{ event.storedBytes|bytes(locale) }}
+{% if event.acceptingUploads %}
+{% set days = ((event.validUntil.timestamp - digest.until.timestamp) / 86400)|round(0, 'floor') %}
+- {{ 'mail.digest.valid_until'|trans({'%until%': event.validUntil|format_datetime('medium', 'short', locale=locale)}) }} ({{ 'mail.digest.days_left'|trans({'%count%': days}) }})
+{% else %}
+- {{ 'mail.digest.not_accepting'|trans }}
+{% endif %}
+{% endfor %}
+
+{{ 'mail.digest.admin_link'|trans }}
+{{ adminUrl }}
+
+--
+{{ 'mail.digest.footer'|trans }}

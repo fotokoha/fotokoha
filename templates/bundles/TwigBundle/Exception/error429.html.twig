@@ -1,0 +1,12 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'error_page.429.title'|trans }}{% endblock %}
+{% block main_class %}site-main--narrow{% endblock %}
+
+{% block body %}
+    <div class="error-page">
+        <p class="error-page__code" aria-hidden="true">429</p>
+        <h1>{{ 'error_page.429.heading'|trans }}</h1>
+        <p>{{ 'error_page.429.text'|trans }}</p>
+    </div>
+{% endblock %}

@@ -182,6 +182,7 @@ upload:
         rejected: 'Diese Datei ist kein Foto oder Video in einem erlaubten Format (JPEG, PNG, HEIC, WebP, GIF, MP4, MOV).'
         closed: Für diese Veranstaltung werden keine Dateien mehr angenommen.
         no_session: Deine Sitzung wurde nicht gefunden. Bitte öffne den Link noch einmal.
+        rate_limited: Das waren sehr viele Dateien auf einmal. Bitte warte ein paar Minuten und lade die übrigen dann hoch.
 
 manifest:
     note: Diese Datei schreibt Fotokoha nach jeder Änderung neu. Die Originale daneben sind unverändert; der SHA-256 belegt, welche Datei unter dieser Erklärung übergeben wurde.
@@ -223,7 +224,25 @@ error_page:
         title: Kein Zugriff
         heading: Kein Zugriff
         text: Diese Aktion ist nicht erlaubt oder die Seite war zu lange geöffnet. Bitte lade die vorherige Seite neu und versuche es noch einmal.
+    '429':
+        title: Zu viele Anfragen
+        heading: Bitte einen Moment Geduld
+        text: Von deinem Anschluss kamen in kurzer Zeit sehr viele Anfragen. Bitte warte ein paar Minuten und öffne den Link dann noch einmal.
     generic:
         title: Fehler
         heading: Da ist etwas schiefgegangen
         text: Bitte versuche es in ein paar Minuten noch einmal.
+
+mail:
+    digest:
+        subject: 'Fotokoha – %count% neue Datei|Fotokoha – %count% neue Dateien'
+        greeting: Hallo,
+        intro: 'zwischen %from% Uhr und %until% Uhr sind neue Fotos und Videos angekommen.'
+        new_uploaders: Neue Uploader
+        new_files: Neue Dateien
+        stored: Belegter Speicher
+        valid_until: 'Link gültig bis %until% Uhr'
+        days_left: '{0} noch weniger als ein Tag|{1} noch ein Tag|]1,Inf[ noch %count% Tage'
+        not_accepting: Der Link nimmt keine Uploads mehr an.
+        admin_link: 'Zur Verwaltung:'
+        footer: Diese Zusammenfassung kommt abends an Tagen mit neuen Uploads. In der Verwaltung lässt sie sich unter „Konten“ ausschalten.

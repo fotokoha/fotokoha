@@ -6,8 +6,6 @@ import Uppy from '@uppy/core';
 import Dashboard from '@uppy/dashboard';
 import Tus from '@uppy/tus';
 import German from '@uppy/locales/lib/de_DE.js';
-import '@uppy/core/dist/style.min.css';
-import '@uppy/dashboard/dist/style.min.css';
 
 const root = document.getElementById('uploader');
 const text = JSON.parse(root.dataset.messages);
@@ -41,9 +39,10 @@ const uppy = new Uppy({
         retryDelays: [0, 1000, 3000, 5000, 10000, 20000],
         removeFingerprintOnSuccess: true,
         // The server has decided; asking again would not change its answer.
-        // 409 is the exception: the client then asks where to continue.
+        // Two exceptions: after 409 the client asks where to continue, and
+        // after 429 (rate limit) Uppy pauses all uploads and tries later.
         onShouldRetry(error, retryAttempt, options, next) {
-            if (errorCodeOf(error) !== null && error.originalResponse.getStatus() !== 409) {
+            if (errorCodeOf(error) !== null && ![409, 429].includes(error.originalResponse.getStatus())) {
                 return false;
             }
 

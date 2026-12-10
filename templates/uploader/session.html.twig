@@ -2,7 +2,11 @@
 
 {% block title %}{{ view.event.title }}{% endblock %}
 {% block main_class %}site-main--narrow{% endblock %}
-{% block javascripts %}{{ importmap(['app', 'upload']) }}{% endblock %}
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('vendor/@uppy/core/dist/style.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('vendor/@uppy/dashboard/dist/style.min.css') }}">
+{% endblock %}
+{% block javascripts %}{{ importmap(['app', 'upload'], {nonce: csp_nonce()}) }}{% endblock %}
 
 {% block body %}
     {{ include('uploader/_event.html.twig') }}
@@ -33,6 +37,7 @@
                      'no-session': 'upload.error.no_session'|trans,
                      'not-found': 'upload.error.generic'|trans,
                      'invalid': 'upload.error.invalid'|trans,
+                     'rate-limited': 'upload.error.rate_limited'|trans,
                  },
              }|json_encode }}"></div>
     </section>

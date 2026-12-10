@@ -198,6 +198,27 @@ final class MaintenanceUseCasesTest extends ApplicationTestCase
         self::assertCount(1, $this->mailer->sent());
     }
 
+    public function testWorkIsDueFromTheDigestHourUntilItHasRun(): void
+    {
+        $this->state->set(self::COVERED_UNTIL, $this->at('2026-12-05 22:00')->format(\DATE_ATOM));
+
+        $this->clock->set('2026-12-06 21:59');
+        self::assertFalse($this->dueTasksHandler()->isDue());
+
+        $this->clock->set('2026-12-06 22:00');
+        self::assertTrue($this->dueTasksHandler()->isDue());
+
+        $this->runDueTasks();
+
+        self::assertFalse($this->dueTasksHandler()->isDue());
+        self::assertContains('due-tasks', $this->mutex->keys);
+    }
+
+    public function testWorkIsDueOnAFreshInstallation(): void
+    {
+        self::assertTrue($this->dueTasksHandler()->isDue());
+    }
+
     private function digest(int $index): DailyDigest
     {
         return $this->mailer->sent()[$index]['digest'];
@@ -227,12 +248,18 @@ final class MaintenanceUseCasesTest extends ApplicationTestCase
 
     private function runDueTasks(string $timezone = 'Europe/Berlin'): void
     {
-        (new RunDueTasksHandler(
+        $this->dueTasksHandler($timezone)();
+    }
+
+    private function dueTasksHandler(string $timezone = 'Europe/Berlin'): RunDueTasksHandler
+    {
+        return new RunDueTasksHandler(
             $this->clock,
             $this->state,
             $this->sendDigestHandler(),
             $this->cleanUpHandler(),
+            $this->mutex,
             $timezone,
-        ))();
+        );
     }
 }

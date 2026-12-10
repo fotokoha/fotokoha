@@ -9,6 +9,7 @@
     <meta name="theme-color" content="#142b3b" media="(prefers-color-scheme: dark)">
     <title>{% block title %}{% endblock %} – Fotokoha</title>
     <link rel="icon" href="{{ asset('images/logo/fotokoha-favicon.svg') }}" type="image/svg+xml">
+    {% block stylesheets %}{% endblock %}
     <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
     {% block javascripts %}<script type="module" src="{{ asset('app.js') }}"></script>{% endblock %}
 </head>

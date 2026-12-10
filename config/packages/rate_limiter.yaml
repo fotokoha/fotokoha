@@ -1,0 +1,34 @@
+# Limits for the uploader side, per IP address and upload link. Members at
+# a club evening often share one address, so the numbers are generous: they
+# stop floods, not people.
+framework:
+    rate_limiter:
+        # Links that do not exist, per address. Guessing a 128-bit token is
+        # hopeless anyway; this keeps the attempt from costing database work.
+        uploader_probe:
+            policy: sliding_window
+            limit: 20
+            interval: '15 minutes'
+            lock_factory: null
+        # New uploader sessions, per address and link.
+        uploader_start:
+            policy: sliding_window
+            limit: 60
+            interval: '60 minutes'
+            lock_factory: null
+        # Announced uploads, per address and link. Chunks of an upload
+        # already announced are not counted.
+        uploader_upload:
+            policy: token_bucket
+            limit: 1000
+            rate: { interval: '1 minute', amount: 300 }
+            lock_factory: null
+
+when@test:
+    framework:
+        rate_limiter:
+            uploader_upload:
+                policy: token_bucket
+                limit: 30
+                rate: { interval: '1 minute', amount: 1 }
+                lock_factory: null

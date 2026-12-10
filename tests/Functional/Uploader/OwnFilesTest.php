@@ -90,6 +90,7 @@ final class OwnFilesTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertResponseHeaderSame('Content-Type', 'image/jpeg');
         self::assertResponseHeaderSame('X-Content-Type-Options', 'nosniff');
+        self::assertResponseHeaderSame('Content-Security-Policy', "default-src 'none'", 'Stricter than the policy of the pages, and kept.');
         self::assertStringContainsString('private', (string) $this->client->getResponse()->headers->get('Cache-Control'));
         $size = getimagesizefromstring((string) $this->client->getResponse()->getContent());
         self::assertIsArray($size);
