@@ -36,6 +36,7 @@ accepted, and an original is never served or executed by the server.
 | Path manipulation | Folder and file names are only ever produced by two value objects that validate them. |
 | Probing for ids and links | Unknown, foreign and malformed are all answered as "not found". |
 | Forged links in mails | Links in the digest start with the configured `APP_URL`, not with the host name of a request. |
+| Take-over of an uploaded but not yet installed copy | The installer only starts after entering a random code from a file outside the web root, which only someone with FTP or SSH access can read. Attempts are limited per address. |
 | Secrets | `.env.local` is written with mode 0600 and lies outside the web root; a deny-all `.htaccess` in the program folder covers a domain pointed at the wrong folder. |
 
 Every response carries `X-Content-Type-Options`, `X-Frame-Options`,

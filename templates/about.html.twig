@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'about.title'|trans }}{% endblock %}
+{% block main_class %}site-main--narrow{% endblock %}
+
+{% block body %}
+    <h1>{{ 'about.heading'|trans }}</h1>
+    <p>{{ 'about.name'|trans }}</p>
+    <p>{{ 'about.koha'|trans }}</p>
+    <p>{{ 'about.purpose'|trans }}</p>
+    <p>{{ 'about.respect'|trans }}</p>
+
+    <h2>{{ 'about.project_heading'|trans }}</h2>
+    <p>{{ 'about.project'|trans }}</p>
+    <p><a href="{{ projectUrl }}" rel="noopener noreferrer">{{ 'about.project_link'|trans }}</a></p>
+{% endblock %}

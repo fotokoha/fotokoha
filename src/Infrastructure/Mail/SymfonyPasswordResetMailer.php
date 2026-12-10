@@ -9,7 +9,6 @@ use Fotokoha\Domain\Admin\EmailAddress;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
-use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Translation\LocaleSwitcher;
@@ -29,7 +28,6 @@ final readonly class SymfonyPasswordResetMailer implements PasswordResetMailer
         private UrlGeneratorInterface $urls,
         private LoggerInterface $logger,
         private LocaleSwitcher $localeSwitcher,
-        private string $mailFrom,
         private string $clubLocale,
         private string $siteUrl,
         private string $timezone,
@@ -47,7 +45,7 @@ final readonly class SymfonyPasswordResetMailer implements PasswordResetMailer
         $link = rtrim($this->siteUrl, '/').$this->urls->generate('admin_password_reset', ['token' => $token]);
 
         $email = $this->localeSwitcher->runWithLocale($this->clubLocale, fn (): Email => (new Email())
-            ->from(new Address($this->mailFrom, 'Fotokoha'))
+            ->from($this->settings->sender())
             ->to($recipient->value)
             ->subject($this->translator->trans('mail.reset.subject'))
             ->text($this->twig->render('mail/password_reset.txt.twig', [
@@ -56,6 +54,7 @@ final readonly class SymfonyPasswordResetMailer implements PasswordResetMailer
                 'locale' => $this->clubLocale,
             ])));
         $email->getHeaders()->addTextHeader('Auto-Submitted', 'auto-generated');
+        $email->getHeaders()->addTextHeader('Content-Language', $this->clubLocale);
 
         try {
             $this->mailer->send($email);

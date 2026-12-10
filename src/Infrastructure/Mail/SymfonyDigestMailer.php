@@ -11,7 +11,6 @@ use Fotokoha\Domain\Admin\EmailAddress;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
-use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Translation\LocaleSwitcher;
@@ -27,12 +26,12 @@ final readonly class SymfonyDigestMailer implements DigestMailer
 {
     public function __construct(
         private MailerInterface $mailer,
+        private MailSettings $settings,
         private Environment $twig,
         private TranslatorInterface $translator,
         private UrlGeneratorInterface $urls,
         private LoggerInterface $logger,
         private LocaleSwitcher $localeSwitcher,
-        private string $mailFrom,
         private string $clubLocale,
         private string $siteUrl,
     ) {
@@ -45,7 +44,7 @@ final readonly class SymfonyDigestMailer implements DigestMailer
         // The request that triggers the digest may be any visitor's. The
         // mail is written in the club's language, not in that visitor's.
         $email = $this->localeSwitcher->runWithLocale($this->clubLocale, fn (): Email => (new Email())
-            ->from(new Address($this->mailFrom, 'Fotokoha'))
+            ->from($this->settings->sender())
             ->to($recipient->value)
             ->subject($this->translator->trans('mail.digest.subject', ['%count%' => $newFiles]))
             ->text($this->twig->render('mail/digest.txt.twig', [
@@ -54,6 +53,7 @@ final readonly class SymfonyDigestMailer implements DigestMailer
                 'adminUrl' => $this->adminUrl(),
             ])));
         $email->getHeaders()->addTextHeader('Auto-Submitted', 'auto-generated');
+        $email->getHeaders()->addTextHeader('Content-Language', $this->clubLocale);
 
         try {
             $this->mailer->send($email);

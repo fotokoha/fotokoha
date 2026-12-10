@@ -25,6 +25,7 @@ final class UserMessage
                 Conflict::folderInUse()->getMessage() => 'error.folder_in_use',
                 Conflict::emailInUse()->getMessage() => 'error.email_in_use',
                 Conflict::lastAdmin()->getMessage() => 'error.last_admin',
+                Conflict::storageNotWritable()->getMessage() => 'error.storage_not_writable',
                 Conflict::eventStillOpen()->getMessage() => 'error.event_still_open',
                 Conflict::filesWaiting()->getMessage() => 'error.files_waiting',
                 default => 'error.generic',

@@ -31,6 +31,25 @@ final class LanguageTest extends WebTestCase
         self::resetDatabaseAndLimiters();
     }
 
+    public function testTheHeaderShowsTheClubsNameBesideTheLogo(): void
+    {
+        $this->client->request('GET', '/admin/login');
+        self::assertSelectorNotExists('.site-header__club', 'No name configured, nothing shown.');
+
+        $_SERVER['APP_CLUB_NAME'] = $_ENV['APP_CLUB_NAME'] = 'Windsurfclub <Luv> e. V.';
+
+        try {
+            self::ensureKernelShutdown();
+            $client = static::createClient(server: ['HTTP_ACCEPT_LANGUAGE' => 'de']);
+            $client->request('GET', '/admin/login');
+
+            self::assertSelectorTextSame('.site-header .site-header__club', 'Windsurfclub <Luv> e. V.');
+            self::assertSelectorCount(1, 'h1');
+        } finally {
+            $_SERVER['APP_CLUB_NAME'] = $_ENV['APP_CLUB_NAME'] = '';
+        }
+    }
+
     public function testWithoutAPreferenceThePagesAreInTheClubsLanguage(): void
     {
         $this->client->setServerParameter('HTTP_ACCEPT_LANGUAGE', '');

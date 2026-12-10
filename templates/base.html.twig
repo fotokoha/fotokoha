@@ -19,6 +19,7 @@
     <header class="site-header">
         <div class="site-header__inner">
             <a class="brand" href="{{ path(block('brand_route') is defined ? block('brand_route') : 'home') }}"><img src="{{ asset('images/logo/fotokoha-symbol.svg') }}" alt="" width="500" height="390"><span class="brand__name">foto<span>koha</span></span></a>
+            {% if club_name|trim is not empty %}<p class="site-header__club">{{ club_name|trim }}</p>{% endif %}
             {% block navigation %}{% endblock %}
         </div>
     </header>
@@ -35,7 +36,11 @@
 
     <footer class="site-footer">
         <div class="site-footer__inner">
-            {{ 'layout.footer'|trans }}
+            <p>{{ 'layout.footer'|trans }}</p>
+            <ul class="site-footer__links">
+                <li><a href="{{ path('about') }}">{{ 'layout.footer_about'|trans }}</a></li>
+                <li><a href="{{ constant('Fotokoha\\Infrastructure\\Http\\Controller\\AboutController::PROJECT_URL') }}" rel="noopener noreferrer">{{ 'layout.footer_project'|trans }}</a></li>
+            </ul>
         </div>
     </footer>
 </body>

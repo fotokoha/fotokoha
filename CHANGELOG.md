@@ -34,6 +34,11 @@ First public version. Nothing has been released yet; this section becomes
 - Daily digest by mail at 22:00 on days with uploads; cleanup of
   unfinished uploads; both by cron URL or, without cron, on the first
   page request after 22:00.
+- The installer asks for a code from a file in the program folder, so
+  an uploaded but not yet installed copy cannot be taken over.
+- Name of the club in the page header and as sender of mails.
+- Every page links to an explanation of the name and to the project on
+  GitHub.
 - Web installer and database updates at the push of a button; release
   ZIP with all dependencies for webspace without SSH.
 - German and English interface following the visitor's browser; club

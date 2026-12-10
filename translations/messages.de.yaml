@@ -1,6 +1,8 @@
 layout:
     skip_to_content: Zum Inhalt springen
     footer: Fotokoha – Fotos und Videos einer Veranstaltung einsammeln.
+    footer_about: Was bedeutet Fotokoha?
+    footer_project: Fotokoha auf GitHub
     nav:
         label: Verwaltung
         events: Veranstaltungen
@@ -11,6 +13,17 @@ layout:
 action:
     save: Speichern
     cancel: Abbrechen
+
+about:
+    title: Was bedeutet Fotokoha?
+    heading: Was bedeutet Fotokoha?
+    name: 'Fotokoha verbindet „Foto“ mit „koha“, einem Wort aus te reo Māori, der Sprache der Māori in Aotearoa Neuseeland.'
+    koha: Ein Koha ist eine Gabe, die Gäste zu einer Zusammenkunft mitbringen und den Gastgebern überlassen. Sie wird freiwillig gegeben und drückt Respekt und Zugehörigkeit zur Gemeinschaft aus.
+    purpose: 'Genau dafür ist diese Software da: Nach einer Veranstaltung bringen Mitglieder ihre Fotos und Videos mit und überlassen sie ihrem Verein.'
+    respect: Wir verwenden das Wort mit Respekt vor seiner Herkunft. Koha ist eine gelebte kulturelle Praxis und mehr als ein Wort für „Geschenk“.
+    project_heading: Das Projekt
+    project: Fotokoha ist freie Software unter der MIT-Lizenz. Jeder Verein kann sie auf eigenem Webspace betreiben. Quelltext, Anleitung und die Möglichkeit, Fehler zu melden, findest du auf GitHub.
+    project_link: Fotokoha auf GitHub
 
 home:
     title: Fotos und Videos hochladen
@@ -49,7 +62,7 @@ event:
         title: Titel
         date: Datum der Veranstaltung
         folder: Zielordner
-        folder_help: 'Ordner auf dem Webspace, aus dem du die Dateien per FTP abholst. Erlaubt sind Kleinbuchstaben, Ziffern, Punkt, Binde- und Unterstrich. Leer lassen, um ihn aus Datum und Titel zu bilden.'
+        folder_help: 'Ordner auf dem Webspace, aus dem du die Dateien per FTP abholst. Fotokoha schlägt einen freien Namen aus Datum und Titel vor; du kannst ihn ändern. Erlaubt sind Kleinbuchstaben, Ziffern, Punkt, Bindestrich und Unterstrich.'
         valid_until: Link gültig bis
         valid_until_help: 'Höchstens %days% Tage ab heute.'
         valid_until_extend_help: 'Der Link lässt sich verlängern, höchstens bis %latest% Uhr. Verkürzen geht nicht; schließe die Veranstaltung stattdessen.'
@@ -78,6 +91,8 @@ event:
     new:
         title: Veranstaltung anlegen
         submit: Anlegen
+        folder_place: 'Der Ordner wird beim Anlegen erstellt, in:'
+        storage_not_writable: 'In den Ablageordner kann Fotokoha nicht schreiben. Gib PHP per FTP Schreibrechte darauf, sonst lässt sich keine Veranstaltung anlegen:'
     edit:
         title: '„%title%“ bearbeiten'
     show:
@@ -231,6 +246,7 @@ error:
     event_closed: Eine geschlossene Veranstaltung lässt sich nicht mehr ändern.
     event_still_open: Solange der Link noch Uploads annimmt, lässt sich die Veranstaltung nicht löschen. Schließe sie zuerst.
     files_waiting: Im Ablageordner liegen noch Dateien dazu. Hole sie zuerst per FTP ab oder lösche sie dort.
+    storage_not_writable: In den Ablageordner kann Fotokoha nicht schreiben. Bitte prüfe per FTP die Schreibrechte.
 
 reset:
     back: Zur Anmeldung
@@ -316,6 +332,15 @@ requirement:
 
 install:
     title: Installation
+    unlock:
+        heading: Fotokoha ist noch nicht eingerichtet
+        intro: Die Einrichtung darf nur starten, wer Zugriff auf die Dateien dieses Webspace hat.
+        code: Installationscode
+        code_help: 'Der Code steht in der Datei %file% im Programmordner. Öffne sie per FTP oder SSH und gib den Code hier ein.'
+        wrong: Der Code stimmt nicht. Bitte sieh noch einmal in der Datei nach.
+        submit: Weiter
+        why: 'Warum das? Ohne diesen Schritt könnte jeder, der diese Adresse vor dir findet, Fotokoha für sich einrichten. Nach der Installation wird die Datei gelöscht.'
+        not_writable: 'Fotokoha kann die Datei %file% nicht anlegen. Gib PHP per FTP Schreibrechte auf den Ordner var im Programmordner und lade diese Seite neu.'
     start:
         heading: Fotokoha installieren
         intro: In drei Schritten ist Fotokoha eingerichtet. Zuerst ein Blick darauf, was dieser Server bietet.
@@ -338,6 +363,8 @@ install:
         submit: Installation abschließen
         back: Zurück zu den Einstellungen
     field:
+        club_name: Name des Vereins
+        club_name_help: 'Erscheint oben auf jeder Seite und als Absender der E-Mails, zum Beispiel „[Fotokoha] Musterverein e. V.“.'
         db_host: Server
         db_host_help: 'Meist „localhost“.'
         db_port: Port

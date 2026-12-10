@@ -9,6 +9,7 @@ use Fotokoha\Application\Port\DigestMailer;
 use Fotokoha\Application\Port\EventDigest;
 use Fotokoha\Domain\Admin\EmailAddress;
 use Fotokoha\Domain\Shared\ByteSize;
+use Fotokoha\Infrastructure\Mail\MailSettings;
 use Fotokoha\Infrastructure\Mail\SymfonyDigestMailer;
 use Fotokoha\Tests\Support\OverridesEnv;
 use Psr\Log\NullLogger;
@@ -122,6 +123,31 @@ final class SymfonyDigestMailerTest extends KernelTestCase
         self::assertEmailTextBodyContains($mail, '23:00 Uhr (noch ein Tag)');
     }
 
+    public function testTheSenderCarriesTheClubsNameAndTheMailItsLanguage(): void
+    {
+        $this->setEnv('APP_CLUB_NAME', 'Windsurfclub Musterstadt e. V.');
+        self::bootKernel();
+
+        self::getContainer()->get(DigestMailer::class)->send(EmailAddress::fromString('vorstand@verein.example'), self::digest());
+
+        $mail = self::getMailerMessage();
+        self::assertInstanceOf(Email::class, $mail);
+        self::assertSame('[Fotokoha] Windsurfclub Musterstadt e. V.', $mail->getFrom()[0]->getName());
+        self::assertSame('fotokoha@localhost', $mail->getFrom()[0]->getAddress());
+        self::assertEmailHeaderSame($mail, 'Content-Language', 'de');
+    }
+
+    public function testWithoutAClubNameTheSenderIsFotokoha(): void
+    {
+        self::bootKernel();
+
+        self::getContainer()->get(DigestMailer::class)->send(EmailAddress::fromString('vorstand@verein.example'), self::digest());
+
+        $mail = self::getMailerMessage();
+        self::assertInstanceOf(Email::class, $mail);
+        self::assertSame('Fotokoha', $mail->getFrom()[0]->getName());
+    }
+
     public function testAnUnreachableMailServerDoesNotBreakTheRun(): void
     {
         self::bootKernel();
@@ -136,12 +162,12 @@ final class SymfonyDigestMailerTest extends KernelTestCase
 
         $mailer = new SymfonyDigestMailer(
             $failing,
+            new MailSettings('smtp://localhost', '', 'fotokoha@localhost', ''),
             $container->get(Environment::class),
             $container->get(TranslatorInterface::class),
             $container->get(UrlGeneratorInterface::class),
             new NullLogger(),
             $container->get(LocaleSwitcher::class),
-            'fotokoha@localhost',
             'de',
             '',
         );

@@ -110,7 +110,7 @@ abstract class ApplicationTestCase extends TestCase
         int $totalLimitBytes = 50 * self::GIBIBYTE,
         string $title = 'Sommerfest',
     ): Event {
-        $handler = new CreateEventHandler($this->events, $this->ids, $this->tokens, $this->clock);
+        $handler = new CreateEventHandler($this->events, $this->storage, $this->ids, $this->tokens, $this->clock);
         $id = $handler(new CreateEvent(
             $title,
             $this->at('2026-12-05 00:00'),

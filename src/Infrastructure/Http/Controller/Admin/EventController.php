@@ -20,9 +20,9 @@ use Fotokoha\Application\UseCase\Event\RemoveUploader;
 use Fotokoha\Application\UseCase\Event\RemoveUploaderHandler;
 use Fotokoha\Application\UseCase\Event\ReviseEvent;
 use Fotokoha\Application\UseCase\Event\ReviseEventHandler;
+use Fotokoha\Application\UseCase\Event\SuggestEventFolderHandler;
 use Fotokoha\Domain\Event\EventStatus;
 use Fotokoha\Domain\Event\ValidityPeriod;
-use Fotokoha\Domain\Shared\FolderName;
 use Fotokoha\Domain\Shared\InvalidValue;
 use Fotokoha\Domain\Shared\RuleViolation;
 use Fotokoha\Infrastructure\Http\Form\EventCreateType;
@@ -31,6 +31,7 @@ use Fotokoha\Infrastructure\Http\UserMessage;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -48,7 +49,9 @@ final class EventController extends AbstractController
         private readonly ListEventOverviewsHandler $listOverviews,
         private readonly Clock $clock,
         private readonly TranslatorInterface $translator,
+        private readonly SuggestEventFolderHandler $suggestFolder,
         private readonly string $timezone,
+        private readonly string $storageDir,
     ) {
     }
 
@@ -89,7 +92,24 @@ final class EventController extends AbstractController
             }
         }
 
-        return $this->render('admin/event/new.html.twig', ['form' => $form]);
+        return $this->render('admin/event/new.html.twig', [
+            'form' => $form,
+            'storageDir' => $this->storageDir,
+            'storageWritable' => is_dir($this->storageDir) ? is_writable($this->storageDir) : is_writable(\dirname($this->storageDir)),
+        ]);
+    }
+
+    /**
+     * For the form: the folder Fotokoha would choose for this date and title.
+     */
+    #[Route('/folder-suggestion', name: 'admin_event_folder_suggestion', methods: ['GET'])]
+    public function folderSuggestion(Request $request): JsonResponse
+    {
+        $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $request->query->getString('date'));
+
+        return new JsonResponse([
+            'folder' => false === $date ? null : ($this->suggestFolder)($date, mb_substr($request->query->getString('title'), 0, 150)),
+        ]);
     }
 
     #[Route('/{id}', name: 'admin_event_show', requirements: ['id' => self::UUID], methods: ['GET'])]
@@ -230,8 +250,7 @@ final class EventController extends AbstractController
     }
 
     /**
-     * Without an entry the folder is derived from date and title, e.g.
-     * "2026-12-05_sommerfest".
+     * Without an entry the folder is the one the form would have suggested.
      *
      * @param FormInterface<array<string, mixed>> $form
      */
@@ -241,13 +260,13 @@ final class EventController extends AbstractController
             return $given;
         }
 
-        try {
-            return $date->format('Y-m-d').'_'.FolderName::fromLabel($title)->value;
-        } catch (InvalidValue) {
-            $form->get('folder')->addError(new FormError($this->translator->trans('event.error.folder_required')));
+        $suggestion = ($this->suggestFolder)($date, $title);
 
-            return null;
+        if (null === $suggestion) {
+            $form->get('folder')->addError(new FormError($this->translator->trans('event.error.folder_required')));
         }
+
+        return $suggestion;
     }
 
     /**

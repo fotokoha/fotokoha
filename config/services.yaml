@@ -10,6 +10,8 @@ parameters:
     app.mail_from: '%env(MAILER_FROM)%'
     # Where the installer keeps the settings of this installation.
     app.env_file: '%kernel.project_dir%/.env.local'
+    # Read by FTP and typed into the installer: proof of access to the files.
+    app.install_code_file: '%kernel.project_dir%/var/install-code.txt'
     # Accepted formats, as media types. Remove a line to stop accepting it.
     app.accepted_media_types:
         - image/jpeg
@@ -35,6 +37,8 @@ services:
             string $projectDir: '%kernel.project_dir%'
             string $cacheDir: '%kernel.cache_dir%'
             string $logDir: '%kernel.logs_dir%'
+            string $installCodeFile: '%app.install_code_file%'
+            string $clubName: '%env(APP_CLUB_NAME)%'
             bool $installed: '%env(bool:APP_INSTALLED)%'
             string $clubLocale: '%kernel.default_locale%'
             string $siteUrl: '%env(APP_URL)%'
@@ -68,4 +72,5 @@ when@prod:
 
 when@test:
     parameters:
+        app.install_code_file: '%kernel.project_dir%/.tmp/test/install-code.txt'
         app.env_file: '%kernel.project_dir%/.tmp/test/env.local'

@@ -13,13 +13,17 @@ use Fotokoha\Infrastructure\Http\Form\InstallSettingsType;
 use Fotokoha\Infrastructure\Http\UserMessage;
 use Fotokoha\Infrastructure\Install\DatabaseAccess;
 use Fotokoha\Infrastructure\Install\EnvFile;
+use Fotokoha\Infrastructure\Install\InstallCode;
 use Fotokoha\Infrastructure\Install\Requirements;
 use Fotokoha\Infrastructure\Install\SchemaMigrator;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -28,6 +32,10 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * the server offers, the settings of this installation, and the database
  * tables together with the first admin account.
  *
+ * Before any of it, the visitor has to enter the code from a file in the
+ * program folder (`InstallCode`): an installer open to the first comer
+ * would hand the webspace to whoever finds it.
+ *
  * The settings go into `.env.local` at the end of the second step. The
  * third step is a new request and therefore already works with them.
  * `SetupGateListener` takes these addresses away once APP_INSTALLED is set.
@@ -35,17 +43,28 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 #[Route('/install')]
 final class InstallController extends AbstractController
 {
+    private const UNLOCKED = 'install_unlocked';
+
     public function __construct(
         private readonly EnvFile $envFile,
+        private readonly InstallCode $installCode,
+        private readonly RateLimiterFactoryInterface $installUnlockLimiter,
+        #[Autowire('%kernel.secret%')]
+        #[\SensitiveParameter]
+        private readonly string $secret,
         private readonly Requirements $requirements,
         private readonly TranslatorInterface $translator,
         private readonly string $projectDir,
     ) {
     }
 
-    #[Route('', name: 'install_start', methods: ['GET'])]
+    #[Route('', name: 'install_start', methods: ['GET', 'POST'])]
     public function start(Request $request): Response
     {
+        if ($this->isLocked($request)) {
+            return $this->unlock($request);
+        }
+
         $requirements = $this->requirements->check($request->isSecure());
 
         return $this->render('install/start.html.twig', [
@@ -57,6 +76,10 @@ final class InstallController extends AbstractController
     #[Route('/settings', name: 'install_settings', methods: ['GET', 'POST'])]
     public function settings(Request $request): Response
     {
+        if ($this->isLocked($request)) {
+            return $this->redirectToRoute('install_start');
+        }
+
         if (!Requirements::allowInstallation($this->requirements->check($request->isSecure()))) {
             return $this->redirectToRoute('install_start');
         }
@@ -73,7 +96,7 @@ final class InstallController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            /** @var array{dbHost: string, dbPort: int, dbName: string, dbUser: string, dbPassword: ?string, storageDir: string, locale: string, timezone: string, mailTransport: string, mailFrom: ?string, smtpHost: ?string, smtpPort: int, smtpUser: ?string, smtpPassword: ?string} $data */
+            /** @var array{dbHost: string, dbPort: int, dbName: string, dbUser: string, dbPassword: ?string, clubName: ?string, storageDir: string, locale: string, timezone: string, mailTransport: string, mailFrom: ?string, smtpHost: ?string, smtpPort: int, smtpUser: ?string, smtpPassword: ?string} $data */
             $data = $form->getData();
             $database = new DatabaseAccess($data['dbHost'], $data['dbPort'], $data['dbName'], $data['dbUser'], (string) $data['dbPassword']);
             $storageDir = rtrim($data['storageDir'], '/\\');
@@ -95,6 +118,8 @@ final class InstallController extends AbstractController
                     'APP_SECRET' => bin2hex(random_bytes(32)),
                     'DATABASE_URL' => $database->url(),
                     'STORAGE_DIR' => $storageDir,
+                    // The settings file cannot hold a straight apostrophe.
+                    'APP_CLUB_NAME' => str_replace("'", '’', trim((string) $data['clubName'])),
                     'APP_LOCALE' => $data['locale'],
                     'APP_TIMEZONE' => $data['timezone'],
                     // The address the installing admin is using right now.
@@ -124,6 +149,10 @@ final class InstallController extends AbstractController
         RegisterAdminHandler $registerAdmin,
         LoggerInterface $logger,
     ): Response {
+        if ($this->isLocked($request)) {
+            return $this->redirectToRoute('install_start');
+        }
+
         if (!$this->envFile->exists()) {
             return $this->redirectToRoute('install_settings');
         }
@@ -139,6 +168,8 @@ final class InstallController extends AbstractController
                 $schema->migrate();
                 $registerAdmin(new RegisterAdmin($data['email'], $data['password'], $data['receivesDigest']));
                 $this->envFile->write(['APP_INSTALLED' => '1']);
+                $this->installCode->remove();
+                $request->getSession()->remove(self::UNLOCKED);
                 $this->addFlash('success', 'install.flash.done');
 
                 return $this->redirectToRoute('admin_login');
@@ -151,6 +182,48 @@ final class InstallController extends AbstractController
         }
 
         return $this->render('install/account.html.twig', ['form' => $form]);
+    }
+
+    private function isLocked(Request $request): bool
+    {
+        return true !== $request->getSession()->get(self::UNLOCKED);
+    }
+
+    /**
+     * Asks for the code from the file and remembers a right answer for
+     * this browser session.
+     */
+    private function unlock(Request $request): Response
+    {
+        $codeFileReady = $this->installCode->ensure();
+        $wrong = false;
+
+        if ($request->isMethod('POST')) {
+            if (!$this->isCsrfTokenValid('install-unlock', $request->request->getString('_token'))) {
+                throw $this->createAccessDeniedException();
+            }
+
+            $limiter = $this->installUnlockLimiter->create(hash_hmac('sha256', $request->getClientIp() ?? '', $this->secret));
+
+            if (!$limiter->consume()->isAccepted()) {
+                throw new TooManyRequestsHttpException();
+            }
+
+            if ($this->installCode->matches($request->request->getString('code'))) {
+                $request->getSession()->migrate(true);
+                $request->getSession()->set(self::UNLOCKED, true);
+
+                return $this->redirectToRoute('install_start');
+            }
+
+            $wrong = true;
+        }
+
+        return $this->render('install/unlock.html.twig', [
+            'codeFile' => $this->installCode->location($this->projectDir),
+            'codeFileReady' => $codeFileReady,
+            'wrong' => $wrong,
+        ], new Response(status: $wrong ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }
 
     /**

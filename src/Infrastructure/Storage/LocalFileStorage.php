@@ -7,6 +7,7 @@ namespace Fotokoha\Infrastructure\Storage;
 use Fotokoha\Application\Port\FileStorage;
 use Fotokoha\Application\Port\StorageLocation;
 use Fotokoha\Domain\Shared\ByteSize;
+use Fotokoha\Domain\Shared\FolderName;
 
 /**
  * Stores uploads in a folder on the webspace, where the admin collects
@@ -59,6 +60,19 @@ final readonly class LocalFileStorage implements FileStorage
         if (is_file($path) && !@unlink($path)) {
             throw new \RuntimeException(\sprintf('Could not delete "%s" from the storage target.', $location->path()));
         }
+    }
+
+    public function prepareEventFolder(FolderName $folder): bool
+    {
+        $directory = $this->storageDir.'/'.$folder->value;
+
+        try {
+            $this->ensureDirectory($directory);
+        } catch (\RuntimeException) {
+            return false;
+        }
+
+        return is_writable($directory);
     }
 
     public function freeSpace(): ?ByteSize

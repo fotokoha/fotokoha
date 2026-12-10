@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'install.title'|trans }}{% endblock %}
+{% block brand_route %}install_start{% endblock %}
+{% block main_class %}site-main--narrow{% endblock %}
+
+{% block body %}
+    <h1>{{ 'install.unlock.heading'|trans }}</h1>
+    <p>{{ 'install.unlock.intro'|trans }}</p>
+
+    {% if codeFileReady %}
+        <form method="post" action="{{ path('install_start') }}" class="card">
+            <div class="field">
+                <label for="install-code">{{ 'install.unlock.code'|trans }}</label>
+                <p id="install-code-help" class="field__help">{{ 'install.unlock.code_help'|trans({'%file%': codeFile}) }}</p>
+                {% if wrong %}
+                    <ul id="install-code-errors" class="field__errors"><li>{{ 'install.unlock.wrong'|trans }}</li></ul>
+                {% endif %}
+                <input type="text" id="install-code" name="code" required autofocus autocomplete="off" autocapitalize="characters" spellcheck="false"
+                       aria-describedby="install-code-help{{ wrong ? ' install-code-errors' }}"{% if wrong %} aria-invalid="true"{% endif %}>
+            </div>
+            <input type="hidden" name="_token" value="{{ csrf_token('install-unlock') }}">
+            <button type="submit" class="button">{{ 'install.unlock.submit'|trans }}</button>
+        </form>
+        <p class="muted">{{ 'install.unlock.why'|trans }}</p>
+    {% else %}
+        <p class="notice notice--error">{{ 'install.unlock.not_writable'|trans({'%file%': codeFile}) }}</p>
+        <p><a class="button button--secondary" href="{{ path('install_start') }}">{{ 'install.start.check_again'|trans }}</a></p>
+    {% endif %}
+{% endblock %}

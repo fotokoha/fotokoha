@@ -21,6 +21,11 @@ final class Conflict extends ApplicationError
         return new self('The last admin cannot be removed.');
     }
 
+    public static function storageNotWritable(): self
+    {
+        return new self('The storage target cannot be written to.');
+    }
+
     public static function eventStillOpen(): self
     {
         return new self('An event that still accepts uploads cannot be deleted.');

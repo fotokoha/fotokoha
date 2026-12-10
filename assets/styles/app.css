@@ -82,6 +82,9 @@
 html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    /* Room for the sticky header: a field that gets the focus, or the
+       target of a link, must not end up underneath it. */
+    scroll-padding-top: 7.5rem;
 }
 
 body {
@@ -175,6 +178,7 @@ a {
 /* Layout */
 
 .site-header {
+    --header-brand-row: calc(3.5rem + 4px);
     background: var(--surface);
     border-bottom: 1px solid var(--border);
     /* The three panels of the logo as a thin stripe. */
@@ -195,9 +199,63 @@ a {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
     gap: 0.25rem 1.5rem;
     padding-block: 0.5rem;
+}
+
+/* The club's name beside the logo. Takes the room that is left and
+   pushes the menu to the far side. */
+.site-header__club {
+    flex: 1 1 8rem;
+    min-width: 0;
+    margin: 0;
+    font-weight: 600;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+/* A header with a menu stays in view, so the menu is reachable without
+   scrolling back. On narrow screens brand and menu are two rows; the
+   negative offset lets the first row scroll away and keeps only the
+   menu. Pages without a menu have nothing worth keeping in view. */
+.site-header:has(.site-nav) {
+    position: sticky;
+    top: calc(-1 * var(--header-brand-row));
+    z-index: 5;
+}
+
+/* Below the wide layout the menu always is a row of its own, so the
+   offset above hides the brand row and never the menu. */
+.site-header__inner > .site-nav {
+    flex-basis: 100%;
+}
+
+/* Wide enough for one row: the whole header stays. */
+@media (min-width: 56rem) {
+    .site-header:has(.site-nav) {
+        top: 0;
+    }
+
+    .site-header__inner > .site-nav {
+        flex-basis: auto;
+        margin-left: auto;
+    }
+
+    html {
+        scroll-padding-top: 5.5rem;
+    }
+}
+
+/* Low screens, such as a phone held sideways: nothing sticks, every
+   line of height belongs to the content. */
+@media (max-height: 30rem) {
+    .site-header:has(.site-nav) {
+        position: static;
+    }
+
+    html {
+        scroll-padding-top: 0;
+    }
 }
 
 .brand {
@@ -276,7 +334,33 @@ a {
 }
 
 .site-footer__inner {
-    padding-block: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 1.5rem;
+    padding-block: 0.5rem;
+}
+
+.site-footer p {
+    margin: 0.5rem 0;
+}
+
+.site-footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Tap targets of full height, also in the small print. */
+.site-footer__links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: inherit;
 }
 
 .page-head {

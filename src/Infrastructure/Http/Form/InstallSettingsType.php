@@ -68,6 +68,13 @@ final class InstallSettingsType extends AbstractType
                     new Assert\Callback(self::fitsTheSettingsFile(...)),
                 ],
             ])
+            ->add('clubName', TextType::class, [
+                'label' => 'install.field.club_name',
+                'help' => 'install.field.club_name_help',
+                'required' => false,
+                'constraints' => [new Assert\Length(max: 80), new Assert\Regex(pattern: '/[\x00-\x1F\x7F<>"]/', match: false, message: 'install.error.characters')],
+                'attr' => ['autocomplete' => 'organization', 'maxlength' => 80],
+            ])
             ->add('locale', ChoiceType::class, [
                 'label' => 'install.field.locale',
                 'help' => 'install.field.locale_help',

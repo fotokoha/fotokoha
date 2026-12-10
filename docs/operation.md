@@ -6,7 +6,8 @@ your own computer.
 ## An event from start to finish
 
 1. **Create the event** under *Events → Create event*: title, date, target
-   folder (left empty, it is built from date and title), how long the link
+   folder (Fotokoha suggests a free name built from date and title and
+   creates the folder at once), how long the link
    is valid (at most 30 days), how much space the event may take, and the
    rights declaration every uploader has to agree to. Adapt that text to
    your club; the default is a starting point, not legal advice.

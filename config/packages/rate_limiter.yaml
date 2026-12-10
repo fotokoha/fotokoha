@@ -35,6 +35,12 @@ framework:
             limit: 3
             interval: '60 minutes'
             lock_factory: null
+        # Attempts at the installation code, per address.
+        install_unlock:
+            policy: sliding_window
+            limit: 10
+            interval: '15 minutes'
+            lock_factory: null
 
 when@test:
     framework:

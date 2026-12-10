@@ -258,7 +258,10 @@ final class TusUploadTest extends WebTestCase
         self::assertSelectorExists('#uploader[data-endpoint="'.$this->link.'/uploads"]');
         self::assertSelectorExists('script[type="importmap"]');
         self::assertSelectorTextContains('#own-files', 'Noch nichts');
-        self::assertStringNotContainsString('https://', (string) $this->client->getResponse()->getContent(), 'Nothing is loaded from elsewhere.');
+        // The link to the project in the footer is a link to follow, not
+        // something the page loads.
+        $withoutLinks = preg_replace('~<a [^>]*>~', '', (string) $this->client->getResponse()->getContent());
+        self::assertStringNotContainsString('https://', (string) $withoutLinks, 'Nothing is loaded from elsewhere.');
     }
 
     /**

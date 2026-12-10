@@ -28,6 +28,7 @@ final readonly class SetupGateListener
 {
     private const INSTALLER_ROUTE_PREFIX = 'install_';
     private const UPDATE_ROUTE = 'admin_update';
+    private const ALWAYS_OPEN_ROUTE = 'about';
 
     public function __construct(
         private bool $installed,
@@ -41,6 +42,11 @@ final readonly class SetupGateListener
         $route = $event->getRequest()->attributes->get('_route');
 
         if (!$event->isMainRequest() || !\is_string($route)) {
+            return;
+        }
+
+        // What the name means needs neither settings nor database.
+        if (self::ALWAYS_OPEN_ROUTE === $route) {
             return;
         }
 

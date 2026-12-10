@@ -56,6 +56,60 @@ final class EventAdministrationTest extends AdminWebTestCase
         self::assertSelectorTextContains('.event-list', 'von 20');
     }
 
+    public function testTheFormSuggestsAFreeFolderAndSaysWhereItWillLie(): void
+    {
+        $this->client->request('GET', '/admin/events/new');
+        self::assertSelectorTextContains('form .path', '.tmp/test/storage/');
+        $url = $this->client->getCrawler()->filter('#event_create_folder')->attr('data-folder-suggestion');
+        self::assertSame('/admin/events/folder-suggestion', $url);
+
+        self::assertSame('2026-07-04_sommerfest', $this->suggestion('Sommerfest', '2026-07-04'));
+        self::assertSame('2026-07-04_fruehlingsfest-am-see', $this->suggestion('Frühlingsfest am See!', '2026-07-04'));
+        self::assertNull($this->suggestion('', '2026-07-04'));
+        self::assertNull($this->suggestion('Sommerfest', 'gestern'));
+
+        $this->createEvent();
+        self::assertSame('2026-07-04_sommerfest-2', $this->suggestion('Sommerfest', '2026-07-04'), 'The first name is taken now.');
+    }
+
+    public function testTwoEventsOfTheSameDayAndTitleGetFoldersOfTheirOwn(): void
+    {
+        $this->createEvent();
+        $this->createEvent();
+
+        self::assertResponseRedirects();
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('.path', '2026-07-04_sommerfest-2/');
+    }
+
+    public function testTheFolderOfANewEventExistsAtOnce(): void
+    {
+        $this->createEvent(['event_create[folder]' => 'fest-im-ordner']);
+
+        self::assertDirectoryExists(\dirname(__DIR__, 3).'/.tmp/test/storage/fest-im-ordner');
+    }
+
+    public function testARefusedFormLeadsToTheFirstFieldInError(): void
+    {
+        $this->createEvent(['event_create[folder]' => 'Nicht Erlaubt', 'event_create[totalLimitGb]' => '0']);
+
+        self::assertResponseStatusCodeSame(422);
+        $marked = $this->client->getCrawler()->filter('[autofocus]');
+        self::assertGreaterThanOrEqual(1, $marked->count());
+        self::assertSame('event_create_folder', $marked->first()->attr('id'), 'The browser focuses the first of them.');
+        self::assertSame('true', $marked->first()->attr('aria-invalid'));
+    }
+
+    private function suggestion(string $title, string $date): ?string
+    {
+        $this->client->request('GET', '/admin/events/folder-suggestion', ['title' => $title, 'date' => $date]);
+        self::assertResponseIsSuccessful();
+        $answer = json_decode((string) $this->client->getResponse()->getContent(), true);
+        self::assertIsArray($answer);
+
+        return \is_string($answer['folder'] ?? null) ? $answer['folder'] : null;
+    }
+
     public function testAFolderCanOnlyBeUsedByOneEvent(): void
     {
         $this->createEvent(['event_create[folder]' => 'fest']);

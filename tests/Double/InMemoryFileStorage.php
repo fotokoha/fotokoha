@@ -7,6 +7,7 @@ namespace Fotokoha\Tests\Double;
 use Fotokoha\Application\Port\FileStorage;
 use Fotokoha\Application\Port\StorageLocation;
 use Fotokoha\Domain\Shared\ByteSize;
+use Fotokoha\Domain\Shared\FolderName;
 
 final class InMemoryFileStorage implements FileStorage
 {
@@ -16,6 +17,13 @@ final class InMemoryFileStorage implements FileStorage
     private array $files = [];
 
     private ?ByteSize $freeSpace = null;
+
+    private bool $writable = true;
+
+    /**
+     * @var list<string>
+     */
+    private array $eventFolders = [];
 
     public function moveIn(string $localPath, StorageLocation $location): void
     {
@@ -30,6 +38,28 @@ final class InMemoryFileStorage implements FileStorage
     public function delete(StorageLocation $location): void
     {
         unset($this->files[$location->path()]);
+    }
+
+    public function prepareEventFolder(FolderName $folder): bool
+    {
+        if ($this->writable) {
+            $this->eventFolders[] = $folder->value;
+        }
+
+        return $this->writable;
+    }
+
+    public function refusesWriting(): void
+    {
+        $this->writable = false;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function eventFolders(): array
+    {
+        return $this->eventFolders;
     }
 
     public function freeSpace(): ?ByteSize

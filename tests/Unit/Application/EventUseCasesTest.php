@@ -39,6 +39,45 @@ final class EventUseCasesTest extends ApplicationTestCase
         self::assertFalse($first->linkToken()->equals($second->linkToken()));
     }
 
+    public function testTheFolderOfANewEventIsPreparedInTheStorageTarget(): void
+    {
+        $this->createEvent();
+
+        self::assertSame([self::EVENT_FOLDER], $this->storage->eventFolders());
+    }
+
+    public function testNoEventIsCreatedWhenTheStorageTargetCannotBeWritten(): void
+    {
+        $this->storage->refusesWriting();
+
+        try {
+            $this->createEvent();
+            self::fail('The event was created although nobody could upload to it.');
+        } catch (Conflict $error) {
+            self::assertEquals(Conflict::storageNotWritable(), $error);
+        }
+
+        self::assertSame([], $this->events->all());
+    }
+
+    public function testSuggestsAFolderFromDateAndTitleThatIsStillFree(): void
+    {
+        $suggest = new \Fotokoha\Application\UseCase\Event\SuggestEventFolderHandler($this->events);
+        $date = $this->at('2026-12-05 00:00');
+
+        self::assertSame('2026-12-05_sommerfest', $suggest($date, 'Sommerfest'));
+        self::assertSame('2026-12-05_weihnachtsfeier-der-jugend', $suggest($date, ' Weihnachtsfeier der Jugend '));
+        self::assertSame('2026-12-05', $suggest($date, '🎉'), 'A title without usable characters leaves the date.');
+        self::assertNull($suggest($date, '   '));
+        self::assertLessThanOrEqual(100, \strlen((string) $suggest($date, str_repeat('Jahreshauptversammlung ', 10))));
+
+        $this->createEvent('2026-12-05_sommerfest');
+        self::assertSame('2026-12-05_sommerfest-2', $suggest($date, 'Sommerfest'));
+
+        $this->createEvent('2026-12-05_sommerfest-2', title: 'Sommerfest 2');
+        self::assertSame('2026-12-05_sommerfest-3', $suggest($date, 'Sommerfest'));
+    }
+
     public function testTwoEventsCannotShareAFolder(): void
     {
         $this->createEvent();

@@ -9,7 +9,12 @@
         {{ form_errors(form) }}
         {{ form_row(form.title) }}
         {{ form_row(form.date) }}
-        {{ form_row(form.folder) }}
+        {{ form_row(form.folder, {attr: {'data-folder-suggestion': path('admin_event_folder_suggestion')}}) }}
+        {% if storageWritable %}
+            <p class="muted">{{ 'event.new.folder_place'|trans }} <span class="path">{{ storageDir }}/</span></p>
+        {% else %}
+            <p class="notice notice--error">{{ 'event.new.storage_not_writable'|trans }} <span class="path">{{ storageDir }}/</span></p>
+        {% endif %}
         {{ form_row(form.validUntil) }}
         {{ form_row(form.totalLimitGb) }}
         {{ form_row(form.rightsText) }}

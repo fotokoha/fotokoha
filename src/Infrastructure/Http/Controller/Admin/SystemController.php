@@ -15,7 +15,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
-use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -59,11 +58,13 @@ final class SystemController extends AbstractController
         $recipient = $this->getUser()?->getUserIdentifier() ?? throw $this->createAccessDeniedException();
 
         try {
-            $mailer->send((new Email())
-                ->from(new Address($this->mailFrom, 'Fotokoha'))
+            $email = (new Email())
+                ->from($this->mailSettings->sender())
                 ->to($recipient)
                 ->subject($translator->trans('system.mail.test_subject'))
-                ->text($translator->trans('system.mail.test_body')));
+                ->text($translator->trans('system.mail.test_body'));
+            $email->getHeaders()->addTextHeader('Content-Language', $request->getLocale());
+            $mailer->send($email);
         } catch (TransportExceptionInterface $error) {
             // Shown as it is: the admin needs the mail server's answer to fix the settings.
             return $this->page($request, mailError: $error->getMessage());

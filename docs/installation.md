@@ -32,17 +32,26 @@ itself runs full.
    name, database name, user and password.
 3. **Upload** the folder `fotokoha` by FTP. Put it next to, not into, the
    folder of another site.
+   (Quicker with SSH or a web file manager: see
+   [unpack the ZIP on the server](#for-the-experienced-unpack-the-zip-on-the-server).)
 4. **Point a domain or subdomain at `fotokoha/public/`.** This is the one
    step that matters for security: only `public/` may be reachable from the
    web. The program, its settings and the uploaded files lie above it.
 5. **Switch on HTTPS** for that domain (Let's Encrypt is enough) and select
    PHP 8.2 or newer.
-6. **Open the site.** The installer leads through three pages:
+6. **Open the site and enter the installation code.** The page asks for
+   a code that Fotokoha has just written to the file
+   `var/install-code.txt` in the program folder. Open that file by FTP
+   (or `cat fotokoha/var/install-code.txt` over SSH) and type the code
+   in. This proves that you are the one who uploaded the files; without
+   it, whoever finds the address first could set up Fotokoha for
+   themselves. The file is deleted after the installation.
+7. **Follow the installer** through three pages:
    1. the server check,
-   2. database access, storage folder, language and time zone of the club,
-      and how mail is sent,
+   2. database access, name, language and time zone of the club, storage
+      folder, and how mail is sent,
    3. the first admin account. On this page the tables are created.
-7. **Log in** and create your first event.
+8. **Log in** and create your first event.
 
 After the last step the installer no longer exists: its address answers
 "not found".
@@ -84,6 +93,109 @@ Both descriptions are checked against real accounts before each major
 release (see `release-checklist.md` in the repository). If a menu has
 moved, please open an issue.
 
+## For the experienced: unpack the ZIP on the server
+
+Uploading thousands of small files by FTP takes a while. It is quicker to
+upload the one ZIP file and unpack it on the webspace. This replaces
+steps 1 and 3 above; everything else stays the same. You need either SSH
+access or a web file manager of your hoster that can unpack archives.
+
+### Where the ZIP belongs
+
+The ZIP contains exactly one folder, `fotokoha`, with the program in it.
+Unpack it in the folder that is to *contain* that folder, which is the
+base folder of your webspace or wherever the folders of your other sites
+lie:
+
+```
+<base folder>/                 upload and unpack the ZIP here
+  fotokoha-1.0.0.zip
+  fotokoha/                    created by unpacking
+    public/                    the domain points here, and only here
+    src/  vendor/  var/  …
+  my-other-site/
+```
+
+Two mistakes to avoid:
+
+- **Do not unpack inside a folder a domain points at, if you can avoid
+  it.** If `<base folder>` itself is the web root of a domain, the
+  program, its settings and later the uploads lie below an address of
+  the web. Create the folder next to the web root, not below it. Where
+  the hoster only allows folders below one web root, the `.htaccess` in
+  the folder `fotokoha` denies all access from that side; check it by
+  opening `https://<that domain>/fotokoha/.env` in a browser, which must
+  answer "403 Forbidden".
+- **Do not unpack inside an existing `fotokoha` folder.** That gives
+  `fotokoha/fotokoha/…`, and the domain then points at an empty place.
+  The ZIP brings its own top folder.
+
+The base folder is typically `/www/htdocs/w0123456/` at All-Inkl. At
+Hetzner it is `/usr/www/users/<user>/`, and the web root of the main
+domain is its subfolder `public_html`; if your plan only allows document
+roots below `public_html`, that folder is your base folder and the check
+above applies.
+
+### With SSH
+
+SSH is part of the larger plans only; the hoster's control panel shows
+the host name, the port and whether it has to be switched on first.
+
+```sh
+# on your computer: copy the ZIP into the base folder
+scp fotokoha-1.0.0.zip user@example.org:
+
+# log in and unpack
+ssh user@example.org
+pwd                               # the base folder, see above
+unzip -q fotokoha-1.0.0.zip
+ls fotokoha/public/index.php      # must exist
+rm fotokoha-1.0.0.zip
+```
+
+If `scp` is not available, upload the ZIP by FTP into the same folder
+and continue with `ssh`.
+
+Unpack as the user of the webspace, never as another user: the web
+server must be able to write to `fotokoha/var/` and to create
+`fotokoha/.env.local`. No further command is needed. Do not run
+`composer`, `bin/console` or anything else there; the installer in the
+browser does the rest, and it is the path that is tested.
+
+### With the hoster's web file manager
+
+Many control panels have a file manager in the browser (called WebFTP
+at All-Inkl and Hetzner).
+
+1. Open it and go to the base folder (see above).
+2. Upload `fotokoha-<version>.zip`.
+3. Choose "unpack" or "extract" for the file, with the current folder as
+   target. Not every file manager offers this; if yours does not, use
+   SSH or the FTP upload of the unpacked folder.
+4. Check that `fotokoha/public/index.php` exists, then delete the ZIP.
+
+Large archives can run into the time limit of a web file manager. If the
+folder `fotokoha/vendor` looks incomplete afterwards or the site answers
+with an error, delete the folder `fotokoha` and unpack again, or use one
+of the other ways.
+
+### Updating this way
+
+Upload the new ZIP into the same base folder and unpack it over the
+existing folder:
+
+```sh
+unzip -q -o fotokoha-1.1.0.zip    # -o: overwrite without asking
+rm fotokoha-1.1.0.zip
+```
+
+In a web file manager, choose "overwrite existing files". The ZIP
+contains neither `.env.local` nor anything inside `var/`, so settings and
+uploads stay untouched. Do not delete the old folder first. Then open
+the admin area as described under [Updating](#updating).
+
+Never leave a ZIP inside `public/`: anyone could download it from there.
+
 ## Scheduled work
 
 Two things happen once a day at 22:00 in the club's time zone: the digest
@@ -106,6 +218,7 @@ taken literally; a value must not contain a single quote.
 | --- | --- |
 | `APP_INSTALLED` | `1` once installed. Do not change. |
 | `APP_SECRET` | Random secret of this installation. Do not change. |
+| `APP_CLUB_NAME` | Name of the club, shown in the page header and as sender of mails (`[Fotokoha] Name`). May be empty; must not contain `'`. |
 | `APP_URL` | Address of the site without a path, such as `https://fotos.verein.example`. Links in mails start with it, and without it no password reset mail is sent. Change it when the domain changes. |
 | `APP_LOCALE` | Language of the club, `de` or `en`: README files in the storage folder, digest mail, made-up guest names. Pages follow each visitor's browser. |
 | `APP_TIMEZONE` | Time zone for all times shown and for the 22:00 digest. |
@@ -146,6 +259,8 @@ or back up what is in the storage folder first.
 | --- | --- |
 | A page listing folders, or "403 Forbidden", instead of the installer | The domain points at the program folder instead of `public/`. |
 | "500 Internal Server Error" on every address | PHP older than 8.2, or `.htaccess` rules not allowed. Check the PHP version of the domain first. |
+| The page says it cannot create `var/install-code.txt` | PHP may not write to the folder `var` in the program folder. Allow writing by FTP and reload. |
+| The installation code is refused | Typed off the wrong file, or an old one: the code is in `var/install-code.txt` of *this* program folder. After ten wrong attempts, wait a quarter of an hour. |
 | The installer refuses the storage folder | It lies inside `public/`, or PHP may not write there. Create it by FTP and allow writing. |
 | The installer refuses the database | Read the server's message on the page; most often the server name is not `localhost` or the user lacks rights on the database. |
 | Uploads stop with "not enough space" | The event limit or the disk is full. Collect files or raise the limit of the event. |

@@ -7,7 +7,8 @@
     {%- if help is not empty -%}{%- set described_by = described_by|merge([id ~ '_help']) -%}{%- endif -%}
     {%- if errors|length > 0 -%}{%- set described_by = described_by|merge([id ~ '_errors']) -%}{%- endif -%}
     {%- set extra = described_by is empty ? {} : {'aria-describedby': described_by|join(' ')} -%}
-    {%- if errors|length > 0 -%}{%- set extra = extra|merge({'aria-invalid': 'true'}) -%}{%- endif -%}
+    {#- Without JavaScript the browser still goes to the first field in error. -#}
+    {%- if errors|length > 0 -%}{%- set extra = extra|merge({'aria-invalid': 'true', 'autofocus': 'autofocus'}) -%}{%- endif -%}
     {%- set widget_attr = {attr: attr|merge(extra)} -%}
     <div class="field">
         {{- form_label(form) -}}
@@ -18,7 +19,7 @@
 {%- endblock form_row %}
 
 {% block checkbox_row -%}
-    {%- set extra = errors|length > 0 ? {'aria-describedby': id ~ '_errors', 'aria-invalid': 'true'} : {} -%}
+    {%- set extra = errors|length > 0 ? {'aria-describedby': id ~ '_errors', 'aria-invalid': 'true', 'autofocus': 'autofocus'} : {} -%}
     <div class="field field--checkbox">
         {{- form_widget(form, {attr: attr|merge(extra)}) -}}
         <div>

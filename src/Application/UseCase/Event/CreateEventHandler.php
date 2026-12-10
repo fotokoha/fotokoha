@@ -7,6 +7,7 @@ namespace Fotokoha\Application\UseCase\Event;
 use Fotokoha\Application\Exception\Conflict;
 use Fotokoha\Application\Port\Clock;
 use Fotokoha\Application\Port\EventRepository;
+use Fotokoha\Application\Port\FileStorage;
 use Fotokoha\Application\Port\IdGenerator;
 use Fotokoha\Application\Port\TokenGenerator;
 use Fotokoha\Domain\Event\Event;
@@ -20,6 +21,7 @@ final readonly class CreateEventHandler
 {
     public function __construct(
         private EventRepository $events,
+        private FileStorage $storage,
         private IdGenerator $ids,
         private TokenGenerator $tokens,
         private Clock $clock,
@@ -32,6 +34,11 @@ final readonly class CreateEventHandler
 
         if (null !== $this->events->ofFolder($folder)) {
             throw Conflict::folderInUse();
+        }
+
+        // Before the event exists: a link nobody can upload to helps no one.
+        if (!$this->storage->prepareEventFolder($folder)) {
+            throw Conflict::storageNotWritable();
         }
 
         $event = Event::schedule(

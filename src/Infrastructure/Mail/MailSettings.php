@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Fotokoha\Infrastructure\Mail;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Mime\Address;
 
 /**
  * What the installation can do with mail, as far as the settings tell.
@@ -16,6 +17,8 @@ final readonly class MailSettings
         #[\SensitiveParameter]
         private string $mailerDsn,
         private string $siteUrl,
+        private string $mailFrom,
+        private string $clubName,
     ) {
     }
 
@@ -30,6 +33,17 @@ final readonly class MailSettings
             'smtp', 'smtps' => 'smtp',
             default => 'other',
         };
+    }
+
+    /**
+     * Mails come from "[Fotokoha] Name of the club", so admins see at a
+     * glance which installation is writing; without a name, from "Fotokoha".
+     */
+    public function sender(): Address
+    {
+        $clubName = trim($this->clubName);
+
+        return new Address($this->mailFrom, '' === $clubName ? 'Fotokoha' : '[Fotokoha] '.$clubName);
     }
 
     /**

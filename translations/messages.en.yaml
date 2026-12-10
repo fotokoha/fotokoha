@@ -1,6 +1,8 @@
 layout:
     skip_to_content: Skip to content
     footer: Fotokoha – collecting the photos and videos of an event.
+    footer_about: What does Fotokoha mean?
+    footer_project: Fotokoha on GitHub
     nav:
         label: Administration
         events: Events
@@ -11,6 +13,17 @@ layout:
 action:
     save: Save
     cancel: Cancel
+
+about:
+    title: What does Fotokoha mean?
+    heading: What does Fotokoha mean?
+    name: 'Fotokoha combines “Foto”, German for photo, with “koha”, a word from te reo Māori, the language of the Māori people of Aotearoa New Zealand.'
+    koha: A koha is a gift or contribution that guests bring to a gathering and leave with their hosts. It is given freely, and it expresses respect and belonging to the community.
+    purpose: 'That is what this software is for: after an event, members bring their photos and videos and give them to their club.'
+    respect: We use the word with respect for its origin. Koha is a living cultural practice, not just a word for “gift”.
+    project_heading: The project
+    project: Fotokoha is free software under the MIT license. Any club can run it on its own webspace. Source code, instructions and a place to report bugs are on GitHub.
+    project_link: Fotokoha on GitHub
 
 home:
     title: Upload photos and videos
@@ -49,7 +62,7 @@ event:
         title: Title
         date: Date of the event
         folder: Target folder
-        folder_help: 'Folder on the webspace from which you collect the files by FTP. Allowed are lower-case letters, digits, dot, dash and underscore. Leave empty to build it from date and title.'
+        folder_help: 'Folder on the webspace from which you collect the files by FTP. Fotokoha suggests a free name built from date and title; you can change it. Allowed are lower-case letters, digits, dot, dash and underscore.'
         valid_until: Link valid until
         valid_until_help: 'At most %days% days from today.'
         valid_until_extend_help: 'The link can be extended, at most until %latest%. It cannot be shortened; close the event instead.'
@@ -78,6 +91,8 @@ event:
     new:
         title: Create event
         submit: Create
+        folder_place: 'The folder is created together with the event, in:'
+        storage_not_writable: 'Fotokoha cannot write to the storage folder. Allow PHP to write to it by FTP, or no event can be created:'
     edit:
         title: 'Edit “%title%”'
     show:
@@ -231,6 +246,7 @@ error:
     event_closed: A closed event can no longer be changed.
     event_still_open: As long as the link still accepts uploads, the event cannot be deleted. Close it first.
     files_waiting: There are still files for this in the storage folder. Collect them by FTP first, or delete them there.
+    storage_not_writable: Fotokoha cannot write to the storage folder. Please check the permissions by FTP.
 
 reset:
     back: Back to login
@@ -316,6 +332,15 @@ requirement:
 
 install:
     title: Installation
+    unlock:
+        heading: Fotokoha is not set up yet
+        intro: Only someone with access to the files of this webspace may start the setup.
+        code: Installation code
+        code_help: 'The code is in the file %file% in the program folder. Open it by FTP or SSH and enter the code here.'
+        wrong: The code is not right. Please look at the file once more.
+        submit: Continue
+        why: 'Why this? Without this step, anyone who finds this address before you could set up Fotokoha for themselves. The file is deleted after the installation.'
+        not_writable: 'Fotokoha cannot create the file %file%. Allow PHP to write to the folder var in the program folder by FTP and reload this page.'
     start:
         heading: Install Fotokoha
         intro: Fotokoha is set up in three steps. First a look at what this server offers.
@@ -338,6 +363,8 @@ install:
         submit: Finish the installation
         back: Back to the settings
     field:
+        club_name: Name of the club
+        club_name_help: 'Shown at the top of every page and as sender of emails, for example “[Fotokoha] Sample Club”.'
         db_host: Server
         db_host_help: 'Usually “localhost”.'
         db_port: Port

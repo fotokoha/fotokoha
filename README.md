@@ -14,7 +14,7 @@ MIT license.
 
 | | |
 | --- | --- |
-| [Installation](docs/installation.md) | Requirements, step by step on All-Inkl and Hetzner, settings, updating, troubleshooting |
+| [Installation](docs/installation.md) | Requirements, step by step on All-Inkl and Hetzner, unpacking the ZIP on the server with SSH or a web file manager, settings, updating, troubleshooting |
 | [Running Fotokoha](docs/operation.md) | Events, collecting by FTP, README and XMP files, digest, accounts |
 | [Privacy](docs/privacy-notice.md) | What is stored, and a notice for clubs to adapt (English and German) |
 | [Security](SECURITY.md) | Reporting a vulnerability, protection model, known limits |
@@ -77,7 +77,9 @@ No console is needed, only FTP and a browser.
 3. Upload the folder `fotokoha` by FTP and point your domain or subdomain
    at its subfolder `public/`. Nothing outside `public/` is meant to be
    reachable from the web.
-4. Open the site. The installer checks the server, asks for the database
+4. Open the site and enter the installation code it asks for; the code
+   is in the file `var/install-code.txt` in the program folder, which
+   only you can read by FTP. The installer then checks the server, asks for the database
    access, the storage folder, the club's language and time zone, how
    mail is sent and the first admin account, creates the tables and then removes itself.
 5. Optional: enter the cron address shown under "System" in the admin area

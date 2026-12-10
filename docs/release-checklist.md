@@ -20,12 +20,16 @@ with the step, what you expected and what happened.
 
 - [ ] Fresh database created in the control panel.
 - [ ] Folder uploaded by FTP; (sub)domain points at `public/`; HTTPS on.
-- [ ] Opening the site leads to the installer.
+- [ ] Opening the site asks for the installation code and shows nothing
+      else. `https://<domain>/var/install-code.txt` is not reachable.
+- [ ] A wrong code is refused; the code from `var/install-code.txt`
+      (read by FTP) opens the installer.
 - [ ] Requirements page: everything required is met. Note which optional
       items are missing (Imagick, HEIC).
 - [ ] A wrong database password gives a clear message, not an error page.
 - [ ] Settings and account pages work; login works afterwards.
-- [ ] `/install` now answers "not found".
+- [ ] `/install` now answers "not found"; `var/install-code.txt` is gone.
+- [ ] The club's name appears beside the logo.
 - [ ] The menu names in `docs/installation.md` still match the control
       panel. Correct them if not.
 
@@ -42,13 +46,19 @@ show content:
 
 ## 2. Admin
 
-- [ ] Create an event; the share text contains an `https://` link.
+- [ ] Create an event: the form suggests a folder, and the folder exists
+      in the storage folder right after saving. The share text contains
+      an `https://` link.
+- [ ] On a phone and on a desktop, the menu stays in view while
+      scrolling a long page (the event form); a refused form jumps to
+      the first field in error, which is not hidden under the menu.
 - [ ] Create a second admin; log in as that admin in another browser.
 - [ ] Five wrong passwords block the login; it works again after 15 min.
 - [ ] System page: version, free space and the cron address are shown;
       the error log is empty or explains itself.
 - [ ] "Forgot password" on the login page: the mail arrives, its link
       starts with the right domain and sets a new password.
+- [ ] The sender of the test mail reads "[Fotokoha] <name of the club>".
 - [ ] Test mail arrives (note: inbox or spam?) with the hoster's mail
       function, and with an SMTP mailbox.
 
