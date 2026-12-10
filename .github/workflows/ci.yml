@@ -66,6 +66,12 @@ jobs:
       - name: Dependency audit
         run: composer audit
 
+      # Uppy and the other packages of importmap.php, which Composer
+      # does not know.
+      - name: JavaScript dependency audit
+        if: matrix.php == '8.2'
+        run: php bin/console importmap:audit
+
       # Last, because it must not disturb the checks above: the ZIP is
       # built in a folder of its own from the checked-out commit.
       - name: Release build

@@ -1,0 +1,59 @@
+# Weekly update proposals. A release ships its dependencies inside the
+# ZIP, so clubs only get a security fix once a new release is built:
+# these pull requests are how the maintainer learns that one is due.
+#
+# Not covered here: Uppy and the other JavaScript packages in
+# importmap.php, a format Dependabot does not read. CI checks them with
+# "importmap:audit"; update them with "bin/console importmap:update".
+# The Docker images are pinned on purpose (lowest supported PHP, the
+# MariaDB the tests are written for) and are not proposed either.
+version: 2
+
+updates:
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Europe/Berlin
+    open-pull-requests-limit: 5
+    # Raise the lock file; touch composer.json only when a new version
+    # does not fit the constraint.
+    versioning-strategy: increase-if-necessary
+    groups:
+      # Symfony packages are released together and must match.
+      symfony:
+        patterns:
+          - 'symfony/*'
+          - 'twig/*'
+      doctrine:
+        patterns:
+          - 'doctrine/*'
+      # PHPUnit, PHPStan, CS-Fixer, Deptrac: nothing of it ships.
+      dev-tools:
+        dependency-type: development
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # 7.4 is the LTS line the project is built on. A new major version
+      # is a decision, not a routine update.
+      - dependency-name: 'symfony/*'
+        update-types:
+          - version-update:semver-major
+      - dependency-name: 'doctrine/*'
+        update-types:
+          - version-update:semver-major
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Europe/Berlin
+    groups:
+      actions:
+        patterns:
+          - '*'

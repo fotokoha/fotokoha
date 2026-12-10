@@ -82,6 +82,17 @@ Things that have cost time before:
   (`bin/console doctrine:migrations:diff`) and commit it. It must run on
   MySQL 8 and MariaDB.
 
+## Dependencies
+
+Dependabot proposes updates of the Composer packages and the GitHub
+Actions every Monday (`.github/dependabot.yml`); new major versions of
+Symfony and Doctrine are left out on purpose. The JavaScript packages in
+`importmap.php` are not covered: CI checks them for known
+vulnerabilities with `bin/console importmap:audit`, and
+`bin/console importmap:outdated` and `importmap:update` bring them up to
+date. A security fix in a dependency only reaches clubs with a new
+release, because the ZIP contains the dependencies.
+
 ## Translations
 
 All text shown to people is a translation key in
