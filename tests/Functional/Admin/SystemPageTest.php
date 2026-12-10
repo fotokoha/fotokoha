@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Fotokoha\Tests\Functional\Admin;
 
+use Fotokoha\Infrastructure\Install\UpdateCheck;
 use Fotokoha\Tests\Support\OverridesEnv;
+use Fotokoha\Tests\Support\UpdateChecks;
+use Symfony\Component\HttpClient\Response\MockResponse;
 
 final class SystemPageTest extends AdminWebTestCase
 {
@@ -30,6 +33,65 @@ final class SystemPageTest extends AdminWebTestCase
         self::assertSelectorNotExists('form[action="/admin/system/test-mail"]');
         self::assertSelectorTextContains('.check-list', 'PHP-Erweiterung gd');
         self::assertSelectorTextContains('main', 'Entwicklungsstand');
+    }
+
+    public function testAWorkingCopyShowsNothingAboutUpdates(): void
+    {
+        $this->logIn();
+        $this->client->request('GET', '/admin/system');
+
+        self::assertSelectorNotExists('#update-notice');
+    }
+
+    public function testAWaitingUpdateIsAnnouncedWithALinkToTheRelease(): void
+    {
+        $check = UpdateChecks::forRelease('1.0.0', UpdateChecks::latestIs('v1.1.0'));
+        $check->refresh();
+        $this->useUpdateCheck($check);
+
+        $this->logIn();
+        $this->client->request('GET', '/admin/system');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('#update-notice', 'Fotokoha 1.1.0 ist verfügbar.');
+        self::assertSelectorExists('#update-notice a[href="https://github.com/sh-si/fotokoha/releases/tag/v1.1.0"]');
+        self::assertSelectorTextContains('main', 'fragt der Server etwa einmal täglich bei GitHub');
+    }
+
+    public function testTheLatestVersionSaysWhenItWasChecked(): void
+    {
+        $check = UpdateChecks::forRelease('1.1.0', UpdateChecks::latestIs('v1.1.0'));
+        $check->refresh();
+        $this->useUpdateCheck($check);
+
+        $this->logIn();
+        $this->client->request('GET', '/admin/system');
+
+        self::assertSelectorTextContains('#update-notice', 'Es ist keine neuere Version bekannt (zuletzt geprüft: 06.12.2026, 09:00 Uhr).');
+    }
+
+    public function testAnUnreachableGitHubIsSaidSoWithoutAlarm(): void
+    {
+        $check = UpdateChecks::forRelease('1.1.0', new MockResponse('', ['http_code' => 500]));
+        $check->refresh();
+        $this->useUpdateCheck($check);
+
+        $this->logIn();
+        $this->client->request('GET', '/admin/system');
+
+        self::assertSelectorTextContains('#update-notice', 'hat GitHub nicht erreicht');
+        self::assertSelectorNotExists('.notice--error');
+    }
+
+    public function testASwitchedOffCheckIsNamedAsSuch(): void
+    {
+        $this->useUpdateCheck(UpdateChecks::forRelease('1.0.0', null, enabled: false));
+
+        $this->logIn();
+        $this->client->request('GET', '/admin/system');
+
+        self::assertSelectorTextContains('#update-notice', 'ausgeschaltet');
+        self::assertSelectorTextNotContains('main', 'einmal täglich bei GitHub');
     }
 
     public function testWithoutACronSecretThePageSaysHowToSetOneUp(): void
@@ -85,5 +147,15 @@ final class SystemPageTest extends AdminWebTestCase
         self::ensureKernelShutdown();
         $this->client = static::createClient(server: ['HTTP_ACCEPT_LANGUAGE' => 'de']);
         $this->logIn();
+    }
+
+    /**
+     * Stands in for the release this working copy is not. The kernel must
+     * then stay the same for all requests of the test.
+     */
+    private function useUpdateCheck(UpdateCheck $check): void
+    {
+        $this->client->disableReboot();
+        self::getContainer()->set(UpdateCheck::class, $check);
     }
 }

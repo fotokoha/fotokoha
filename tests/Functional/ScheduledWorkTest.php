@@ -7,9 +7,11 @@ namespace Fotokoha\Tests\Functional;
 use Doctrine\DBAL\Connection;
 use Fotokoha\Application\UseCase\Admin\RegisterAdmin;
 use Fotokoha\Application\UseCase\Admin\RegisterAdminHandler;
+use Fotokoha\Infrastructure\Install\UpdateCheck;
 use Fotokoha\Tests\Functional\Uploader\UploaderScenario;
 use Fotokoha\Tests\Support\SampleMedia;
 use Fotokoha\Tests\Support\TemporaryFolder;
+use Fotokoha\Tests\Support\UpdateChecks;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
@@ -51,6 +53,17 @@ final class ScheduledWorkTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSame("OK\n", $this->client->getResponse()->getContent());
         self::assertResponseHeaderSame('Cache-Control', 'no-store, private');
+    }
+
+    public function testTheScheduledWorkLooksForANewerRelease(): void
+    {
+        $check = UpdateChecks::forRelease('1.0.0', UpdateChecks::latestIs('v1.0.1'));
+        self::getContainer()->set(UpdateCheck::class, $check);
+
+        $this->client->request('GET', self::CRON);
+
+        self::assertResponseIsSuccessful();
+        self::assertSame('1.0.1', $check->availableVersion());
     }
 
     public function testWithoutAConfiguredSecretThereIsNoCronAddress(): void

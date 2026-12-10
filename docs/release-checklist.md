@@ -56,6 +56,9 @@ show content:
 - [ ] Five wrong passwords block the login; it works again after 15 min.
 - [ ] System page: version, free space and the cron address are shown;
       the error log is empty or explains itself.
+- [ ] System page, the day after installing: it says when it last
+      looked for a newer version, or that GitHub was not reached (then
+      note for the hoster's page: outgoing connections are blocked).
 - [ ] "Forgot password" on the login page: the mail arrives, its link
       starts with the right domain and sets a new password.
 - [ ] The sender of the test mail reads "[Fotokoha] <name of the club>".

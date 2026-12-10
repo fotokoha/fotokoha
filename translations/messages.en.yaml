@@ -300,6 +300,7 @@ mail:
         days_left: '{0} less than a day left|{1} one day left|]1,Inf[ %count% days left'
         not_accepting: The link no longer accepts uploads.
         admin_link: 'To the administration:'
+        update: 'Fotokoha %version% is available. Changes and download:'
         footer: This digest comes in the evening on days with new uploads. You can switch it off in the administration under “Accounts”.
     reset:
         subject: Fotokoha – set a new password
@@ -437,6 +438,15 @@ system:
         version_dev: Development state
         free_space: Free space in the storage
         free_space_unknown: unknown
+    update:
+        available: 'Fotokoha %version% is available.'
+        release_link: Changes and download on GitHub
+        how: 'To update, download the ZIP file, unpack it and transfer the files by FTP over the existing ones. Your settings, the database and the storage stay as they are. The steps are in docs/installation.md under “Updating”.'
+        current: 'No newer version is known (last checked: %when%).'
+        failed: 'The last check for a newer version did not reach GitHub (%when%). Fotokoha tries again the next day.'
+        pending: Fotokoha checks for a newer version with the next evening tasks.
+        off: 'The check for newer versions is switched off (UPDATE_CHECK=0 in .env.local).'
+        source: 'For this, the server asks GitHub about once a day for the latest release. Nothing about this installation is transmitted. UPDATE_CHECK=0 in the file .env.local switches it off.'
     log:
         heading: Error log
         empty: No error has been recorded.

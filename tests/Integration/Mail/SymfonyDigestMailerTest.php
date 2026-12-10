@@ -9,9 +9,11 @@ use Fotokoha\Application\Port\DigestMailer;
 use Fotokoha\Application\Port\EventDigest;
 use Fotokoha\Domain\Admin\EmailAddress;
 use Fotokoha\Domain\Shared\ByteSize;
+use Fotokoha\Infrastructure\Install\UpdateCheck;
 use Fotokoha\Infrastructure\Mail\MailSettings;
 use Fotokoha\Infrastructure\Mail\SymfonyDigestMailer;
 use Fotokoha\Tests\Support\OverridesEnv;
+use Fotokoha\Tests\Support\UpdateChecks;
 use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Mailer\Exception\TransportException;
@@ -103,6 +105,20 @@ final class SymfonyDigestMailerTest extends KernelTestCase
             TEXT, $mail->getTextBody());
     }
 
+    public function testTheDigestMentionsAWaitingUpdate(): void
+    {
+        self::bootKernel();
+        $check = UpdateChecks::forRelease('1.0.0', UpdateChecks::latestIs('v1.2.0'));
+        $check->refresh();
+        self::getContainer()->set(UpdateCheck::class, $check);
+
+        self::getContainer()->get(DigestMailer::class)->send(EmailAddress::fromString('vorstand@verein.example'), self::digest());
+
+        $mail = self::getMailerMessage();
+        self::assertNotNull($mail);
+        self::assertEmailTextBodyContains($mail, "http://localhost/admin\n\nFotokoha 1.2.0 ist verfügbar. Neuerungen und Download:\nhttps://github.com/sh-si/fotokoha/releases/tag/v1.2.0\n\n--");
+    }
+
     public function testTheLastDayOfALinkIsNotCalledZeroDays(): void
     {
         self::bootKernel();
@@ -168,6 +184,7 @@ final class SymfonyDigestMailerTest extends KernelTestCase
             $container->get(UrlGeneratorInterface::class),
             new NullLogger(),
             $container->get(LocaleSwitcher::class),
+            UpdateChecks::forRelease('1.0.0', null),
             'de',
             '',
         );

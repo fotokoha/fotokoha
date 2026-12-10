@@ -44,6 +44,14 @@ Every response carries `X-Content-Type-Options`, `X-Frame-Options`,
 `X-Robots-Tag: noindex, nofollow` and, on HTTPS, HSTS. No resource is
 loaded from another host.
 
+The server itself makes one outgoing request: about once a day it asks
+the GitHub API for the latest release of Fotokoha, to tell admins that
+an update is waiting. Only a version number of the form `1.2.3` is taken
+from the answer; the link shown is built by Fotokoha, not read from the
+answer. Nothing is downloaded or executed, so a forged answer can at
+worst announce an update that does not exist. `UPDATE_CHECK=0` in
+`.env.local` switches the request off.
+
 ## Known limits
 
 - **No virus scan.** Videos are checked for their structure only; a

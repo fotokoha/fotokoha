@@ -64,6 +64,24 @@
                 <dd>{{ freeSpace ? freeSpace|bytes(app.locale) : 'system.server.free_space_unknown'|trans }}</dd>
             </div>
         </dl>
+        {% if updateVersion %}
+            <p class="notice notice--hint" id="update-notice">
+                {{ 'system.update.available'|trans({'%version%': updateVersion}) }}
+                <a href="{{ updateUrl }}" rel="noopener noreferrer">{{ 'system.update.release_link'|trans }}</a>
+            </p>
+            <p>{{ 'system.update.how'|trans }}</p>
+        {% elseif updateCheckOff %}
+            <p class="muted" id="update-notice">{{ 'system.update.off'|trans }}</p>
+        {% elseif updateCheckEnabled and updateCheckedAt is null %}
+            <p class="muted" id="update-notice">{{ 'system.update.pending'|trans }}</p>
+        {% elseif updateCheckEnabled and updateCheckFailed %}
+            <p class="muted" id="update-notice">{{ 'system.update.failed'|trans({'%when%': updateCheckedAt|format_datetime('medium', 'short')}) }}</p>
+        {% elseif updateCheckEnabled %}
+            <p class="muted" id="update-notice">{{ 'system.update.current'|trans({'%when%': updateCheckedAt|format_datetime('medium', 'short')}) }}</p>
+        {% endif %}
+        {% if updateCheckEnabled %}
+            <p class="muted">{{ 'system.update.source'|trans }}</p>
+        {% endif %}
         {{ include('install/_requirements.html.twig') }}
     </section>
 

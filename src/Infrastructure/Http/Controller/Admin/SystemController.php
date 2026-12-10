@@ -7,6 +7,7 @@ namespace Fotokoha\Infrastructure\Http\Controller\Admin;
 use Fotokoha\Application\Port\FileStorage;
 use Fotokoha\Infrastructure\Install\ReleaseVersion;
 use Fotokoha\Infrastructure\Install\Requirements;
+use Fotokoha\Infrastructure\Install\UpdateCheck;
 use Fotokoha\Infrastructure\Mail\MailSettings;
 use Fotokoha\Infrastructure\System\ErrorLog;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -37,6 +38,7 @@ final class SystemController extends AbstractController
         private readonly string $cronToken,
         private readonly MailSettings $mailSettings,
         private readonly ErrorLog $errorLog,
+        private readonly UpdateCheck $updateCheck,
         private readonly string $mailFrom,
         private readonly string $projectDir,
     ) {
@@ -77,6 +79,12 @@ final class SystemController extends AbstractController
     {
         return $this->render('admin/system/show.html.twig', [
             'version' => ReleaseVersion::of($this->projectDir),
+            'updateCheckEnabled' => $this->updateCheck->isEnabled(),
+            'updateCheckOff' => $this->updateCheck->isSwitchedOff(),
+            'updateVersion' => $available = $this->updateCheck->availableVersion(),
+            'updateUrl' => null === $available ? null : UpdateCheck::releasePage($available),
+            'updateCheckedAt' => $this->updateCheck->lastCheckedAt(),
+            'updateCheckFailed' => $this->updateCheck->lastCheckFailed(),
             'requirements' => $this->requirements->check($request->isSecure()),
             'freeSpace' => $this->storage->freeSpace(),
             'cronUrl' => 1 === preg_match('/^[A-Za-z0-9_-]{32,128}\z/', $this->cronToken)

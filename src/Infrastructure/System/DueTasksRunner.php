@@ -6,6 +6,7 @@ namespace Fotokoha\Infrastructure\System;
 
 use Fotokoha\Application\UseCase\Maintenance\RunDueTasksHandler;
 use Fotokoha\Infrastructure\Install\StaleCaches;
+use Fotokoha\Infrastructure\Install\UpdateCheck;
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\Cache\PruneableInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -22,6 +23,7 @@ final readonly class DueTasksRunner
         #[Autowire(service: 'cache.rate_limiter')]
         private CacheItemPoolInterface $limiterStates,
         private StaleCaches $staleCaches,
+        private UpdateCheck $updateCheck,
     ) {
     }
 
@@ -39,6 +41,8 @@ final readonly class DueTasksRunner
         }
 
         $this->staleCaches->remove();
+        // Before the digest, so tonight's mail can already mention it.
+        $this->updateCheck->refresh();
 
         ($this->runDueTasks)();
     }

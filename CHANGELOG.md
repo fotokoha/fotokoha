@@ -39,6 +39,9 @@ First public version. Nothing has been released yet; this section becomes
 - Name of the club in the page header and as sender of mails.
 - Every page links to an explanation of the name and to the project on
   GitHub.
+- Update notice: about once a day the server asks GitHub for the latest
+  release; the System page and the digest say when one is waiting.
+  Nothing is downloaded or installed. `UPDATE_CHECK=0` switches it off.
 - Web installer and database updates at the push of a button; release
   ZIP with all dependencies for webspace without SSH.
 - German and English interface following the visitor's browser; club

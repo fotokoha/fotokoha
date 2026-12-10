@@ -106,7 +106,8 @@ look at them before opening.
 On days with new uploads, every admin who has it switched on gets one mail
 at 22:00 (club time): per event the new uploaders, number and size of new
 files, storage used and how long the link is still valid. Switch it per
-account under *Accounts*. Whether mail works at all is shown under
+account under *Accounts*. When a newer release of Fotokoha is waiting,
+the mail says so in its last lines. Whether mail works at all is shown under
 *System*, where you can send a test mail.
 
 ## Accounts
@@ -139,6 +140,12 @@ Then log in and change the password under *Accounts*.
 - how mail is sent, with a test mail,
 - what the server offers (the installer's check),
 - the installed version and the free disk space,
+- whether a newer release is waiting, with a link to its changes and
+  the ZIP. Fotokoha learns this by asking GitHub about once a day and
+  never installs anything itself; updating is described under
+  [installation](installation.md#updating). The line also says when the
+  check last ran, or that GitHub could not be reached, which is harmless
+  and common where a hoster blocks outgoing connections,
 - the latest entries of the error log. The complete log is
   `var/log/fotokoha.log` in the program folder; attach it when you report
   a bug.

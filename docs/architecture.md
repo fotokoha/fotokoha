@@ -181,3 +181,14 @@ Folder and file names are only produced by `FolderName` and
 `StoredFileName`; that is the defence against path manipulation.
 Transliteration uses a table in the code instead of iconv or intl, whose
 output differs between servers.
+
+### ADR 16: An update is announced, not installed
+
+About once a day, as part of the scheduled work, `Install\UpdateCheck`
+asks the GitHub API for the latest release and remembers the answer in
+the cache folder. The System page and the digest then name the newer
+version. The application does not download or unpack anything: code that
+can replace itself is the most valuable target on a server, and the
+admin's FTP upload already is a deliberate, verifiable act. The check
+sends nothing about the installation, takes only a version number from
+the answer, fails silently and can be switched off (`UPDATE_CHECK=0`).

@@ -227,6 +227,7 @@ taken literally; a value must not contain a single quote.
 | `CHUNK_DIR` | Where unfinished uploads wait. Must be on the same disk as `STORAGE_DIR`. |
 | `THUMBNAIL_DIR` | Where previews are kept. |
 | `CRON_TOKEN` | Secret of the cron address. Empty means there is no such address. |
+| `UPDATE_CHECK` | `1` (the default when the line is missing): about once a day the server asks GitHub for the latest release, and the System page and the digest say when an update is waiting. Nothing is downloaded and nothing about the installation is sent. `0`: never ask. |
 | `MAILER_DSN` | How mail is sent: `native://default` (mail function of the webspace), `smtp://user:password@host:587`, or `null://null` (none). User and password are percent-encoded. |
 | `MAILER_FROM` | Sender address of the digest. |
 
@@ -234,6 +235,13 @@ The System page shows which mail settings are in effect and sends a test
 mail.
 
 ## Updating
+
+Fotokoha does not update itself. It tells you when there is something
+to update to: the System page and the daily digest name a newer release
+and link to it (see `UPDATE_CHECK` under [Settings](#settings)). Where
+the hoster blocks outgoing connections, that notice never comes; look at
+the [releases](https://github.com/sh-si/fotokoha/releases) yourself
+from time to time.
 
 1. Download and unpack the new ZIP.
 2. Upload it over the old files. `.env.local` and the folder `var/` are not

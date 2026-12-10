@@ -40,6 +40,7 @@ services:
             string $installCodeFile: '%app.install_code_file%'
             string $clubName: '%env(APP_CLUB_NAME)%'
             bool $installed: '%env(bool:APP_INSTALLED)%'
+            bool $updateCheck: '%env(bool:UPDATE_CHECK)%'
             string $clubLocale: '%kernel.default_locale%'
             string $siteUrl: '%env(APP_URL)%'
             string $lockDir: '%kernel.project_dir%/var/locks'

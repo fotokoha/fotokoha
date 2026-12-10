@@ -28,6 +28,12 @@ Also good to know:
   are technically necessary; there are no others.
 - **No tracking, no third parties:** no analytics, no fonts, scripts or
   pictures from other servers. Every page is marked `noindex`.
+- **One request to GitHub:** about once a day the server asks GitHub
+  which release of Fotokoha is the latest, so the System page can say
+  that an update is waiting. The request comes from the server, not from
+  any visitor's browser, and carries nothing about the installation, the
+  club or its uploaders; GitHub sees the server's IP address, as with any
+  request. `UPDATE_CHECK=0` in `.env.local` switches it off.
 - **Mail:** the daily digest and password reset links go to admins only.
   The digest contains names of events, numbers and sizes, and no names
   of uploaders.

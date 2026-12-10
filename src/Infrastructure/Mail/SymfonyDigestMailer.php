@@ -8,6 +8,7 @@ use Fotokoha\Application\Port\DailyDigest;
 use Fotokoha\Application\Port\DigestMailer;
 use Fotokoha\Application\Port\EventDigest;
 use Fotokoha\Domain\Admin\EmailAddress;
+use Fotokoha\Infrastructure\Install\UpdateCheck;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
@@ -32,6 +33,7 @@ final readonly class SymfonyDigestMailer implements DigestMailer
         private UrlGeneratorInterface $urls,
         private LoggerInterface $logger,
         private LocaleSwitcher $localeSwitcher,
+        private UpdateCheck $updateCheck,
         private string $clubLocale,
         private string $siteUrl,
     ) {
@@ -39,6 +41,7 @@ final readonly class SymfonyDigestMailer implements DigestMailer
 
     public function send(EmailAddress $recipient, DailyDigest $digest): void
     {
+        $update = $this->updateCheck->availableVersion();
         $newFiles = array_sum(array_map(static fn (EventDigest $event): int => $event->newFiles, $digest->events));
 
         // The request that triggers the digest may be any visitor's. The
@@ -51,6 +54,8 @@ final readonly class SymfonyDigestMailer implements DigestMailer
                 'digest' => $digest,
                 'locale' => $this->clubLocale,
                 'adminUrl' => $this->adminUrl(),
+                'updateVersion' => $update,
+                'updateUrl' => null === $update ? null : UpdateCheck::releasePage($update),
             ])));
         $email->getHeaders()->addTextHeader('Auto-Submitted', 'auto-generated');
         $email->getHeaders()->addTextHeader('Content-Language', $this->clubLocale);

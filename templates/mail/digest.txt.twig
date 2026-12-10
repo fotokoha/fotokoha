@@ -20,6 +20,11 @@
 
 {{ 'mail.digest.admin_link'|trans }}
 {{ adminUrl }}
+{% if updateVersion %}
+
+{{ 'mail.digest.update'|trans({'%version%': updateVersion}) }}
+{{ updateUrl }}
+{% endif %}
 
 --
 {{ 'mail.digest.footer'|trans }}
