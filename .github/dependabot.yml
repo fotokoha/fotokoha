@@ -30,9 +30,15 @@ updates:
       doctrine:
         patterns:
           - 'doctrine/*'
-      # PHPUnit, PHPStan, CS-Fixer, Deptrac: nothing of it ships.
+      # PHPUnit, PHPStan, CS-Fixer, Deptrac: nothing of it ships. The
+      # development packages of Symfony and Doctrine stay with their
+      # families above.
       dev-tools:
         dependency-type: development
+        exclude-patterns:
+          - 'symfony/*'
+          - 'twig/*'
+          - 'doctrine/*'
         update-types:
           - minor
           - patch
