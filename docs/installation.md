@@ -7,7 +7,7 @@ and about fifteen minutes. No console, no SSH.
 
 | | Needed | Unlocks |
 | --- | --- | --- |
-| PHP 8.2 or newer with PDO-MySQL, GD, fileinfo, mbstring, intl | yes | everything; previews for JPEG, PNG, WebP, GIF |
+| PHP 8.2 or newer (tested with 8.2 to 8.5) with PDO-MySQL, GD, fileinfo, mbstring, intl | yes | everything; previews for JPEG, PNG, WebP, GIF |
 | Argon2id for passwords (PHP's sodium extension or a PHP built with Argon2; usual on current webspace) | yes | |
 | MySQL 8 or a current MariaDB (developed and tested with MariaDB 11.4) | yes | |
 | HTTPS | yes, for real use | cookies and uploads are only protected with it |

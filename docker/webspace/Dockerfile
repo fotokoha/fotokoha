@@ -1,7 +1,8 @@
 # Stands in for plain PHP webspace when trying a release ZIP: Apache with
 # mod_php, .htaccess files honoured, and only the extensions of the base
 # tier (no Imagick). Not used in production.
-FROM php:8.2-apache
+ARG PHP_VERSION=8.2
+FROM php:${PHP_VERSION}-apache
 
 COPY --from=mlocati/php-extension-installer /usr/bin/install-php-extensions /usr/local/bin/
 RUN install-php-extensions intl pdo_mysql gd opcache \

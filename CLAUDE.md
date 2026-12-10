@@ -171,7 +171,7 @@ Frontend: Twig, Symfony AssetMapper, Uppy. No Node build step.
 - `tests/Integration`: each adapter against the real technology (Doctrine against MariaDB, storage against a temp folder, inspectors against genuine and manipulated sample files).
 - `tests/Functional`: full flows over HTTP with Symfony `WebTestCase`.
 
-CI (GitHub Actions) runs on PHP 8.2, 8.3 and 8.4: PHPUnit, PHPStan at the highest level, Deptrac, PHP-CS-Fixer (Symfony standard), `composer audit`. On 8.2 it also runs `importmap:audit` for the JavaScript packages and builds the release ZIP. Dependabot (`.github/dependabot.yml`) proposes Composer and GitHub Actions updates weekly, without new major versions of Symfony and Doctrine; it cannot read `importmap.php`.
+CI (GitHub Actions) runs on PHP 8.2, 8.3, 8.4 and 8.5 (the four jobs are required checks of the `main` ruleset on GitHub; a new version in the matrix must be added there too): PHPUnit, PHPStan at the highest level, Deptrac, PHP-CS-Fixer (Symfony standard), `composer audit`. On 8.2 it also runs `importmap:audit` for the JavaScript packages and builds the release ZIP. Dependabot (`.github/dependabot.yml`) proposes Composer and GitHub Actions updates weekly, without new major versions of Symfony and Doctrine; it cannot read `importmap.php`.
 
 ## Documentation
 

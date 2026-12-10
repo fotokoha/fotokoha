@@ -8,7 +8,9 @@ Entries marked **Update note** need attention when updating.
 
 ## Unreleased
 
-Nothing yet.
+### Added
+
+- PHP 8.5 is supported and tested alongside 8.2, 8.3 and 8.4.
 
 ## 1.0.0 – 2026-12-10
 

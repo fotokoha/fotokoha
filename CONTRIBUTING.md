@@ -19,7 +19,8 @@ composer install
 
 Without local PHP, prefix every command with `docker compose run --rm php`
 (after `docker compose build php`). To check another PHP version, build
-with `PHP_VERSION=8.4 docker compose build php`.
+with `PHP_VERSION=8.5 docker compose build php` (the same variable
+selects the PHP version of the `webspace` container). CI tests 8.2 to 8.5.
 
 ## Checks
 

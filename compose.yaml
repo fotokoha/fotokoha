@@ -28,6 +28,8 @@ services:
     profiles: [webspace]
     build:
       context: docker/webspace
+      args:
+        PHP_VERSION: ${PHP_VERSION:-8.2}
     volumes:
       - ./.tmp/release/fotokoha:/var/www/fotokoha
     ports:
