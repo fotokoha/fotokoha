@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-Work packages 0 (skeleton, tooling, CI), 1 (Domain), 2 (use cases, ports, in-memory adapters), 3 (Doctrine persistence), 4 (admin area) and 5 (uploader entry) are done. The admin area under `/admin` works end to end. An uploader can open `/u/<token>`, give a name or get a one-off name, agree to the rights declaration, and come back to the session later. Nothing can be uploaded yet: `/u/<token>/files` only shows who is uploading. Work package 6 (tus endpoint, `ChunkStore`, Uppy) is next; the plan asks to evaluate `ankitpokhrel/tus-php` first and to write the small needed part of the protocol ourselves if it is not maintained well enough.
+Work packages 0 (skeleton, tooling, CI), 1 (Domain), 2 (use cases, ports, in-memory adapters), 3 (Doctrine persistence), 4 (admin area), 5 (uploader entry) and 6 (upload) are done. An admin creates an event and passes on the link; an uploader agrees to the rights declaration and uploads photos and videos from the browser, which land unchanged in `STORAGE_DIR/<event>/<uploader>/`. Work package 7 is next: README.md and XMP sidecars, thumbnails, viewing and deleting own files.
 
-Ports still without a real adapter: `ChunkStore`, `FileInspector`, `ManifestWriter`, `DigestMailer`. `ThumbnailGenerator` is bound to the stand-in `NoThumbnailGenerator` until work package 7. The container compiles regardless because nothing reachable needs them yet; whoever adds the first controller that does must add the adapter.
+Ports still without a real adapter: `DigestMailer` (work package 8). `ManifestWriter` and `ThumbnailGenerator` are bound to the stand-ins `NoManifestWriter` and `NoThumbnailGenerator` until work package 7.
 
 The repository is https://github.com/sh-si/fotokoha.
 
@@ -45,6 +45,7 @@ Notes:
 - The project sits on a Windows bind mount, so container runs are slow (the single kernel test takes about 15 s). That is not a hang.
 - `docker compose run` starts the MariaDB 11.4 service automatically. Integration tests use the real database; every test starts with empty tables.
 - Temporary files go into `.tmp/` in the project root (git-ignored).
+- To look at the app in a browser: `docker compose run --rm -p 8080:8080 php php -S 0.0.0.0:8080 -t public public/index.php`. Do not leave a compiled `public/assets/` around in development (`asset-map:compile`); with it present, asset changes are no longer picked up.
 
 ## What Fotokoha is
 
@@ -119,8 +120,12 @@ HTTP conventions (`src/Infrastructure/Http`, `templates/`, `translations/`):
 - Uploader pages live under `/u/{token}` and need no login. The session token travels in the `fotokoha_uploader` cookie (`Http\Uploader\SessionCookie`): HttpOnly, SameSite=Lax, Secure on HTTPS, scoped to the path of that one link and expiring with the link. The path scope is what gives a browser one session per event, so everything an uploader does, including the upload endpoint, must stay below `/u/{token}`.
 - `OpenUploadLinkHandler` answers both "does this link exist and take uploads" and "does this browser have a session for it". Controllers use it instead of reading the cookie themselves. A closed or expired link answers 410 with a friendly page; an unknown one is a plain 404.
 - Consent is a normal Symfony form with CSRF, so nobody can be made to agree from another site. "Start anew" (`?new=1`) creates a second session and leaves the first one untouched for the admin.
+- The upload endpoint (`Controller\Uploader\TusController`, `/u/{token}/uploads`) is our own implementation of tus 1.0.0: core protocol plus the creation and termination extensions. `ankitpokhrel/tus-php` was evaluated and not used (last release February 2024, heavy dependencies, its own file handling would bypass our ports). The controller only maps headers to the four upload use cases. Refusals carry a code in the `X-Fotokoha-Error` header (`limit-file`, `limit-session`, `limit-event`, `storage-full`, `rejected`, `closed`, `no-session`, `not-found`, `invalid`, `conflict`); `assets/upload.js` turns the code into the message shown. Requests without `Tus-Resumable: 1.0.0` get 412, which is also the CSRF defence for this endpoint: another site cannot send that header without a CORS preflight, and none is granted.
+- `Storage\FilesystemChunkStore` keeps each unfinished upload as `<id>.part` plus `<id>.state` in `CHUNK_DIR`. The state holds the byte count and the serialized SHA-256 context after exactly those bytes; every append first truncates the data file to that count, so a request that died mid-chunk cannot corrupt data or hash. `CHUNK_DIR` and `STORAGE_DIR` must be on the same disk so completion is a rename.
+- `Inspection\ContentFileInspector` decides by content: images by signature plus `getimagesize()`, MP4/MOV/HEIC/HEIF by walking the top-level ISO boxes (`IsoMediaFile`), which must exactly fill the file and contain what a real file has. The accepted types are the parameter `app.accepted_media_types` in `config/services.yaml`.
+- Uppy and its dependencies are vendored through AssetMapper's importmap (`importmap.php`, files in the git-ignored `assets/vendor/`, fetched by `composer install` via `importmap:install`). Nothing is loaded from a CDN at runtime. Only the session page loads them, through the `upload` entrypoint; all other pages load `app.js` alone. To update: `bin/console importmap:update`.
 - Error pages (`templates/bundles/TwigBundle/Exception/`) use the site layout and are only rendered with debug off; `LoginTest` covers the 404 that way.
-- Functional tests use the `ResetsState` trait (admin tests through `AdminWebTestCase`). Time travel works with Symfony's `ClockSensitiveTrait::mockTime()`. They are slow on the Windows bind mount (about 8 minutes for the suite).
+- Functional tests use the `ResetsState` trait (admin tests through `AdminWebTestCase`). Time travel works with Symfony's `ClockSensitiveTrait::mockTime()`. They are slow on the Windows bind mount (about 10 minutes for the suite). Tests that touch files use `tests/Support/TemporaryFolder` (below `.tmp/test/`) and `tests/Support/SampleMedia` for small genuine media files.
 
 Aggregates: `Event`, `UploaderSession`, `UploadedFile`, `AdminUser`. Fixed limits: link validity at most 30 days, 2 GB per file, 10 GB per uploader session, per-event total set by the admin. No upload without recorded consent.
 

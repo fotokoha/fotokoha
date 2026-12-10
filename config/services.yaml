@@ -5,6 +5,17 @@ parameters:
     # hour of the daily digest. Moments are stored in UTC.
     app.timezone: '%env(APP_TIMEZONE)%'
     app.storage_dir: '%env(resolve:STORAGE_DIR)%'
+    app.chunk_dir: '%env(resolve:CHUNK_DIR)%'
+    # Accepted formats, as media types. Remove a line to stop accepting it.
+    app.accepted_media_types:
+        - image/jpeg
+        - image/png
+        - image/heic
+        - image/heif
+        - image/webp
+        - image/gif
+        - video/mp4
+        - video/quicktime
 
 services:
     _defaults:
@@ -13,6 +24,8 @@ services:
         bind:
             string $timezone: '%app.timezone%'
             string $storageDir: '%app.storage_dir%'
+            string $chunkDir: '%app.chunk_dir%'
+            array $acceptedMediaTypes: '%app.accepted_media_types%'
 
     # Use case handlers and adapters are services. The domain layer is plain
     # PHP and is deliberately not registered in the container.

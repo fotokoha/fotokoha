@@ -158,8 +158,26 @@ entry:
         attribution_yes: Du möchtest bei einer Veröffentlichung mit diesem Namen genannt werden.
         attribution_no: Du möchtest bei einer Veröffentlichung nicht mit Namen genannt werden.
         consent_given: 'Der Rechteerklärung zugestimmt am %at% Uhr.'
-        upload_pending: Das Hochladen selbst ist in dieser Vorabversion noch nicht eingebaut.
         start_anew: Mit anderem Namen neu beginnen
+
+upload:
+    heading: Fotos und Videos hochladen
+    intro: 'Wähle Fotos und Videos aus deiner Galerie. Das Hochladen beginnt sofort und läuft nach einer Unterbrechung von selbst weiter. Eine Datei darf bis zu %limit% groß sein.'
+    note: 'Fotos und Videos, je Datei bis %limit%'
+    no_javascript: Zum Hochladen muss JavaScript in deinem Browser eingeschaltet sein.
+    files:
+        heading: '%count% Datei angekommen|%count% Dateien angekommen'
+        empty: Noch nichts. Sobald eine Datei vollständig hochgeladen ist, erscheint sie hier.
+    error:
+        generic: Das Hochladen hat nicht geklappt. Bitte versuche es noch einmal.
+        invalid: Diese Datei lässt sich nicht hochladen.
+        limit_file: 'Diese Datei ist zu groß. Erlaubt sind höchstens %limit% je Datei.'
+        limit_session: Du hast die Höchstmenge erreicht, die eine Person hochladen kann.
+        limit_event: Der Speicherplatz für diese Veranstaltung ist voll. Bitte gib dem Verein Bescheid.
+        storage_full: Auf dem Server ist nicht mehr genug Platz. Bitte gib dem Verein Bescheid.
+        rejected: 'Diese Datei ist kein Foto oder Video in einem erlaubten Format (JPEG, PNG, HEIC, WebP, GIF, MP4, MOV).'
+        closed: Für diese Veranstaltung werden keine Dateien mehr angenommen.
+        no_session: Deine Sitzung wurde nicht gefunden. Bitte öffne den Link noch einmal.
 
 error:
     generic: Das hat nicht geklappt. Bitte versuche es noch einmal.

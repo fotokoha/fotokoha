@@ -628,6 +628,50 @@ a {
     margin: 0;
 }
 
+.file-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.file-list li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.file-list li:last-child {
+    border-bottom: 0;
+}
+
+.file-list__name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+#uploader {
+    margin-bottom: 1.5rem;
+}
+
+/* Uppy's own grey is too light for small text. */
+#uploader .uppy-Dashboard-note {
+    color: var(--muted);
+}
+
+[data-uppy-theme="dark"] .uppy-Dashboard-note {
+    color: #c5d1d9;
+}
+
+#own-files {
+    margin-bottom: 1.5rem;
+}
+
 .error-page {
     text-align: center;
     padding-block: 2rem;

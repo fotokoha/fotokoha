@@ -6,6 +6,8 @@ namespace Fotokoha\Infrastructure\Http\Controller\Uploader;
 
 use Fotokoha\Application\Exception\ApplicationError;
 use Fotokoha\Application\Exception\NotFound;
+use Fotokoha\Application\UseCase\Uploader\ListOwnFiles;
+use Fotokoha\Application\UseCase\Uploader\ListOwnFilesHandler;
 use Fotokoha\Application\UseCase\Uploader\OpenUploadLink;
 use Fotokoha\Application\UseCase\Uploader\OpenUploadLinkHandler;
 use Fotokoha\Application\UseCase\Uploader\StartSession;
@@ -13,6 +15,7 @@ use Fotokoha\Application\UseCase\Uploader\StartSessionHandler;
 use Fotokoha\Application\UseCase\Uploader\UploadLinkView;
 use Fotokoha\Domain\Event\UploadsNotAccepted;
 use Fotokoha\Domain\Shared\InvalidValue;
+use Fotokoha\Domain\Upload\UploadLimits;
 use Fotokoha\Infrastructure\Http\Form\UploaderStartType;
 use Fotokoha\Infrastructure\Http\Uploader\InAppBrowser;
 use Fotokoha\Infrastructure\Http\Uploader\SessionCookie;
@@ -86,7 +89,7 @@ final class EntryController extends AbstractController
     }
 
     #[Route('/files', name: 'uploader_session', methods: ['GET'])]
-    public function session(string $token, Request $request): Response
+    public function session(string $token, Request $request, ListOwnFilesHandler $listOwnFiles): Response
     {
         $view = $this->open($token, $request);
 
@@ -100,6 +103,8 @@ final class EntryController extends AbstractController
             'view' => $view,
             'session' => $view->resumableSession,
             'token' => $token,
+            'files' => $listOwnFiles(new ListOwnFiles((string) SessionCookie::read($request))),
+            'maxFileSize' => UploadLimits::perFile()->maximum,
         ]);
     }
 

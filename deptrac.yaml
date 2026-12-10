@@ -21,7 +21,7 @@ deptrac:
     - name: Vendor
       collectors:
         - type: classLike
-          value: ^(Symfony|Doctrine|League|Twig|Psr|Imagick|TusPhp)\\.*
+          value: ^(Symfony|Doctrine|League|Twig|Psr|Imagick)\\.*
 
   ruleset:
     Domain: ~

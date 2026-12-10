@@ -2,6 +2,7 @@
 
 {% block title %}{{ view.event.title }}{% endblock %}
 {% block main_class %}site-main--narrow{% endblock %}
+{% block javascripts %}{{ importmap(['app', 'upload']) }}{% endblock %}
 
 {% block body %}
     {{ include('uploader/_event.html.twig') }}
@@ -12,7 +13,45 @@
         <p class="muted">{{ 'entry.session.consent_given'|trans({'%at%': session.consent.givenAt|format_datetime('medium', 'short', locale=app.locale)}) }}</p>
     </section>
 
-    <p class="notice notice--hint">{{ 'entry.session.upload_pending'|trans }}</p>
+    <section aria-labelledby="upload-heading">
+        <h2 id="upload-heading">{{ 'upload.heading'|trans }}</h2>
+        <p>{{ 'upload.intro'|trans({'%limit%': maxFileSize|bytes(app.locale)}) }}</p>
+        <noscript><p class="notice notice--error">{{ 'upload.no_javascript'|trans }}</p></noscript>
+        <div id="uploader"
+             data-endpoint="{{ path('uploader_tus_create', {token: token}) }}"
+             data-max-file-size="{{ maxFileSize.bytes }}"
+             data-messages="{{ {
+                 note: 'upload.note'|trans({'%limit%': maxFileSize|bytes(app.locale)}),
+                 errors: {
+                     'generic': 'upload.error.generic'|trans,
+                     'limit-file': 'upload.error.limit_file'|trans({'%limit%': maxFileSize|bytes(app.locale)}),
+                     'limit-session': 'upload.error.limit_session'|trans,
+                     'limit-event': 'upload.error.limit_event'|trans,
+                     'storage-full': 'upload.error.storage_full'|trans,
+                     'rejected': 'upload.error.rejected'|trans,
+                     'closed': 'upload.error.closed'|trans,
+                     'no-session': 'upload.error.no_session'|trans,
+                     'not-found': 'upload.error.generic'|trans,
+                     'invalid': 'upload.error.invalid'|trans,
+                 },
+             }|json_encode }}"></div>
+    </section>
+
+    <section id="own-files" aria-labelledby="files-heading">
+        <h2 id="files-heading">{{ 'upload.files.heading'|trans({'%count%': files|length}) }}</h2>
+        {% if files is empty %}
+            <p class="muted">{{ 'upload.files.empty'|trans }}</p>
+        {% else %}
+            <ul class="file-list">
+                {% for file in files %}
+                    <li>
+                        <span class="file-list__name">{{ file.originalName.value }}</span>
+                        <span class="muted nowrap">{{ file.size|bytes(app.locale) }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
 
     <p><a href="{{ path('uploader_entry', {token: token, new: 1}) }}">{{ 'entry.session.start_anew'|trans }}</a></p>
 {% endblock %}
