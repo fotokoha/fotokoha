@@ -8,6 +8,7 @@
         <ul>
             <li><a href="{{ path('admin_dashboard') }}"{% if route starts with 'admin_dashboard' or route starts with 'admin_event' %} aria-current="page"{% endif %}>{{ 'layout.nav.events'|trans }}</a></li>
             <li><a href="{{ path('admin_accounts') }}"{% if route starts with 'admin_account' %} aria-current="page"{% endif %}>{{ 'layout.nav.accounts'|trans }}</a></li>
+            <li><a href="{{ path('admin_system') }}"{% if route starts with 'admin_system' %} aria-current="page"{% endif %}>{{ 'layout.nav.system'|trans }}</a></li>
             <li>
                 <form method="post" action="{{ path('admin_logout') }}">
                     <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">

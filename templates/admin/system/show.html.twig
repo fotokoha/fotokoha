@@ -1,0 +1,69 @@
+{% extends 'admin/_layout.html.twig' %}
+
+{% block title %}{{ 'system.title'|trans }}{% endblock %}
+{% block main_class %}site-main--narrow{% endblock %}
+
+{% block body %}
+    <h1>{{ 'system.title'|trans }}</h1>
+
+    <section class="card" aria-labelledby="cron-heading">
+        <h2 id="cron-heading">{{ 'system.cron.heading'|trans }}</h2>
+        {% if cronUrl %}
+            <p>{{ 'system.cron.intro'|trans }}</p>
+            <div class="field">
+                <label for="cron-url">{{ 'system.cron.url'|trans }}</label>
+                <input type="text" id="cron-url" name="cron-url" value="{{ cronUrl }}" readonly>
+            </div>
+            <div class="actions">
+                <button type="button" class="button button--secondary" data-copy-from="cron-url" data-copied-label="{{ 'event.show.copied'|trans }}" hidden>{{ 'system.cron.copy'|trans }}</button>
+            </div>
+            <p class="muted">{{ 'system.cron.secret'|trans }}</p>
+        {% else %}
+            <p>{{ 'system.cron.missing'|trans }}</p>
+        {% endif %}
+    </section>
+
+    <section class="card" aria-labelledby="mail-heading">
+        <h2 id="mail-heading">{{ 'system.mail.heading'|trans }}</h2>
+        {% if mailSentTo %}
+            <p class="notice notice--success" role="status">{{ 'system.mail.sent'|trans({'%email%': mailSentTo}) }}</p>
+        {% endif %}
+        {% if mailError %}
+            <p class="notice notice--error" role="alert">{{ 'system.mail.failed'|trans }} <span class="break-anywhere">{{ mailError }}</span></p>
+        {% endif %}
+        <dl class="facts facts--pair">
+            <div>
+                <dt>{{ 'system.mail.transport'|trans }}</dt>
+                <dd>{{ ('system.mail.transport_' ~ mailTransport)|trans }}</dd>
+            </div>
+            <div>
+                <dt>{{ 'system.mail.from'|trans }}</dt>
+                <dd>{{ mailFrom }}</dd>
+            </div>
+        </dl>
+        {% if mailTransport == 'none' %}
+            <p>{{ 'system.mail.none_hint'|trans }}</p>
+        {% else %}
+            <form method="post" action="{{ path('admin_system_test_mail') }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('system-test-mail') }}">
+                <button type="submit" class="button button--secondary">{{ 'system.mail.test'|trans }}</button>
+            </form>
+        {% endif %}
+        <p class="muted">{{ 'system.mail.change_hint'|trans }}</p>
+    </section>
+
+    <section class="card" aria-labelledby="server-heading">
+        <h2 id="server-heading">{{ 'system.server.heading'|trans }}</h2>
+        <dl class="facts facts--pair">
+            <div>
+                <dt>{{ 'system.server.version'|trans }}</dt>
+                <dd>{{ version ?? 'system.server.version_dev'|trans }}</dd>
+            </div>
+            <div>
+                <dt>{{ 'system.server.free_space'|trans }}</dt>
+                <dd>{{ freeSpace ? freeSpace|bytes(app.locale) : 'system.server.free_space_unknown'|trans }}</dd>
+            </div>
+        </dl>
+        {{ include('install/_requirements.html.twig') }}
+    </section>
+{% endblock %}

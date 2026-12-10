@@ -8,3 +8,10 @@ account:
 entry:
     error:
         consent_required: Bitte stimme der Rechteerklärung zu. Ohne Zustimmung kannst du nichts hochladen.
+install:
+    error:
+        storage_absolute: 'Bitte gib den vollständigen Pfad an, beginnend mit „/“.'
+        storage_characters: Der Pfad darf kein Prozentzeichen enthalten.
+        characters: Hochkommas und Steuerzeichen sind hier nicht möglich.
+        mail_from_missing: Für den Versand wird eine Absenderadresse gebraucht.
+        smtp_host_missing: Bitte gib den SMTP-Server an.

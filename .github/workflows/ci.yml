@@ -65,3 +65,9 @@ jobs:
 
       - name: Dependency audit
         run: composer audit
+
+      # Last, because it must not disturb the checks above: the ZIP is
+      # built in a folder of its own from the checked-out commit.
+      - name: Release build
+        if: matrix.php == '8.2'
+        run: bin/build-release.sh ci "$RUNNER_TEMP/release"

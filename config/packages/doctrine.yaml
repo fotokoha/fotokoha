@@ -1,6 +1,8 @@
 doctrine:
     dbal:
-        url: '%env(resolve:DATABASE_URL)%'
+        # Read as it is: passwords in the URL are percent-encoded, and
+        # "resolve:" would take those percent signs for parameters.
+        url: '%env(DATABASE_URL)%'
         profiling_collect_backtrace: '%kernel.debug%'
         use_savepoints: true
         # Fixed collation, so MySQL and MariaDB installations compare text alike.

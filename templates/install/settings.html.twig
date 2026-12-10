@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'install.title'|trans }}{% endblock %}
+{% block brand_route %}install_start{% endblock %}
+{% block main_class %}site-main--narrow{% endblock %}
+
+{% block body %}
+    <h1>{{ 'install.settings.heading'|trans }}</h1>
+    <p>{{ 'install.settings.intro'|trans }}</p>
+
+    {{ form_start(form) }}
+        {{ form_errors(form) }}
+
+        <section class="card" aria-labelledby="database-heading">
+            <h2 id="database-heading">{{ 'install.settings.database'|trans }}</h2>
+            <p class="muted">{{ 'install.settings.database_hint'|trans }}</p>
+            {{ form_row(form.dbHost) }}
+            {{ form_row(form.dbPort) }}
+            {{ form_row(form.dbName) }}
+            {{ form_row(form.dbUser) }}
+            {{ form_row(form.dbPassword) }}
+        </section>
+
+        <section class="card" aria-labelledby="storage-heading">
+            <h2 id="storage-heading">{{ 'install.settings.storage'|trans }}</h2>
+            {{ form_row(form.storageDir) }}
+            {{ form_row(form.timezone) }}
+        </section>
+
+        <section class="card" aria-labelledby="mail-heading">
+            <h2 id="mail-heading">{{ 'install.settings.mail'|trans }}</h2>
+            {{ form_row(form.mailTransport) }}
+            {{ form_row(form.mailFrom) }}
+            <h3>{{ 'install.settings.smtp'|trans }}</h3>
+            {{ form_row(form.smtpHost) }}
+            {{ form_row(form.smtpPort) }}
+            {{ form_row(form.smtpUser) }}
+            {{ form_row(form.smtpPassword) }}
+        </section>
+
+        <div class="actions">
+            <button type="submit" class="button">{{ 'install.settings.submit'|trans }}</button>
+        </div>
+    {{ form_end(form) }}
+{% endblock %}

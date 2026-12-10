@@ -7,6 +7,9 @@ COPY --from=mlocati/php-extension-installer /usr/bin/install-php-extensions /usr
 RUN install-php-extensions intl pdo_mysql gd imagick zip opcache pcov \
     && apk add --no-cache git unzip
 
+# For bin/build-release.sh.
+RUN apk add --no-cache zip
+
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 ENV COMPOSER_ALLOW_SUPERUSER=1 \

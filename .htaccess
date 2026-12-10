@@ -1,0 +1,11 @@
+# Nothing in this folder belongs on the web: it holds the program, the
+# settings with their passwords and, by default, the uploads. The domain
+# must point at the folder public/, which allows access for itself.
+# This file is the safety net for the case that it points here instead.
+
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Deny from all
+</IfModule>

@@ -32,6 +32,8 @@ security:
 
     access_control:
         - { path: ^/admin/login$, roles: PUBLIC_ACCESS }
+        # After an update the login itself may need the migrations first.
+        - { path: ^/admin/update$, roles: PUBLIC_ACCESS }
         - { path: ^/admin, roles: ROLE_ADMIN }
 
 when@test:

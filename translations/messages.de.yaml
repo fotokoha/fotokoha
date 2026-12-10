@@ -5,6 +5,7 @@ layout:
         label: Verwaltung
         events: Veranstaltungen
         accounts: Konten
+        system: System
         logout: Abmelden
 
 action:
@@ -228,6 +229,10 @@ error_page:
         title: Zu viele Anfragen
         heading: Bitte einen Moment Geduld
         text: Von deinem Anschluss kamen in kurzer Zeit sehr viele Anfragen. Bitte warte ein paar Minuten und öffne den Link dann noch einmal.
+    '503':
+        title: Gleich wieder da
+        heading: Gleich wieder da
+        text: Fotokoha wird gerade aktualisiert. Bitte versuche es in ein paar Minuten noch einmal. Was du schon hochgeladen hast, bleibt erhalten.
     generic:
         title: Fehler
         heading: Da ist etwas schiefgegangen
@@ -246,3 +251,120 @@ mail:
         not_accepting: Der Link nimmt keine Uploads mehr an.
         admin_link: 'Zur Verwaltung:'
         footer: Diese Zusammenfassung kommt abends an Tagen mit neuen Uploads. In der Verwaltung lässt sie sich unter „Konten“ ausschalten.
+
+requirement:
+    state:
+        met: vorhanden
+        missing: fehlt
+        optional: nicht vorhanden
+    php: 'PHP ab Version 8.2 (hier: %detail%)'
+    php_missing: Bitte stelle beim Hoster eine neuere PHP-Version ein.
+    extension: 'PHP-Erweiterung %detail%'
+    extension_missing: Bitte schalte die Erweiterung beim Hoster ein.
+    password_hashing: Sichere Passwort-Speicherung (Argon2)
+    password_hashing_missing: Dafür braucht PHP die Erweiterung sodium oder Argon2-Unterstützung.
+    var_writable: 'Ordner var/ ist beschreibbar'
+    var_writable_missing: 'Bitte gib PHP Schreibrechte auf %detail%.'
+    settings_writable: Einstellungen lassen sich speichern
+    settings_writable_missing: 'Bitte gib PHP Schreibrechte auf %detail%, damit dort die Datei .env.local entstehen kann.'
+    https: Verschlüsselte Verbindung (HTTPS)
+    https_missing: Ohne HTTPS können Sitzungen mitgelesen werden. Bitte richte beim Hoster ein Zertifikat ein, bevor du Links weitergibst.
+    imagick: Imagick für Vorschaubilder
+    imagick_missing: Vorschaubilder entstehen dann mit GD; das genügt für JPEG, PNG, WebP und GIF.
+    heic: Vorschaubilder für HEIC-Fotos vom iPhone
+    heic_missing: HEIC-Fotos werden trotzdem angenommen und abgelegt; in der Vorschau erscheint ein Platzhalter.
+
+install:
+    title: Installation
+    start:
+        heading: Fotokoha installieren
+        intro: In drei Schritten ist Fotokoha eingerichtet. Zuerst ein Blick darauf, was dieser Server bietet.
+        requirements: Voraussetzungen
+        continue: Weiter zu den Einstellungen
+        blocked: Es fehlt noch etwas, das Fotokoha braucht. Die meisten Hoster bieten diese Einstellungen in ihrer Verwaltung an.
+        check_again: Erneut prüfen
+    settings:
+        heading: Einstellungen
+        intro: 'Diese Angaben speichert Fotokoha in der Datei .env.local im Programmordner. Dort lassen sie sich später ändern.'
+        database: Datenbank
+        database_hint: Die Datenbank legst du vorher in der Verwaltung deines Hosters an. Dort stehen auch die Zugangsdaten.
+        storage: Ablage
+        mail: E-Mail
+        smtp: Nur für den Versand über ein SMTP-Postfach
+        submit: Speichern und weiter
+    account:
+        heading: Erstes Konto
+        intro: Die Verbindung zur Datenbank steht. Jetzt legt Fotokoha die Tabellen an und das Konto, mit dem du dich in der Verwaltung anmeldest.
+        submit: Installation abschließen
+        back: Zurück zu den Einstellungen
+    field:
+        db_host: Server
+        db_host_help: 'Meist „localhost“.'
+        db_port: Port
+        db_name: Name der Datenbank
+        db_user: Benutzer
+        db_password: Passwort
+        storage_dir: Ablageordner
+        storage_dir_help: Hier landen die hochgeladenen Fotos und Videos, die du per FTP abholst. Der Ordner muss außerhalb des öffentlich erreichbaren Ordners public/ liegen.
+        timezone: Zeitzone
+        timezone_help: Für Zeitangaben und die Uhrzeit der täglichen Zusammenfassung.
+        mail_transport: Versand der täglichen Zusammenfassung
+        mail_transport_help: Die Mailfunktion des Webspace braucht keine weiteren Angaben. Ein SMTP-Postfach ist zuverlässiger, wenn Mails sonst im Spam landen.
+        mail_from: Absenderadresse
+        mail_from_help: Am besten eine Adresse der eigenen Domain.
+        smtp_host: SMTP-Server
+        smtp_port: Port
+        smtp_user: Benutzer
+        smtp_password: Passwort
+    mail:
+        native: Mailfunktion des Webspace
+        smtp: SMTP-Postfach
+        none: Keine Mails senden
+    error:
+        database: 'Die Verbindung zur Datenbank hat nicht geklappt. Antwort des Servers: %reason%'
+        tables: 'Die Tabellen ließen sich nicht anlegen. Bitte prüfe die Einstellungen zur Datenbank. Antwort des Servers: %reason%'
+        storage_public: Der Ablageordner darf nicht im öffentlich erreichbaren Ordner public/ liegen.
+        storage_create: Der Ordner lässt sich nicht anlegen. Bitte lege ihn per FTP an oder wähle einen anderen.
+        storage_writable: In diesen Ordner darf PHP nicht schreiben. Bitte ändere die Rechte per FTP.
+    flash:
+        done: Fotokoha ist installiert. Melde dich mit dem eben angelegten Konto an.
+
+update:
+    title: Aktualisierung
+    heading: Aktualisierung abschließen
+    intro: Eine neue Version von Fotokoha ist hochgeladen. Damit sie läuft, muss die Datenbank noch angepasst werden. Hochgeladene Dateien bleiben unberührt.
+    submit: Datenbank jetzt aktualisieren
+    failed: Die Aktualisierung der Datenbank ist fehlgeschlagen. Einzelheiten stehen im Fehlerprotokoll des Servers.
+    flash:
+        done: Die Datenbank ist auf dem neuen Stand.
+
+system:
+    title: System
+    cron:
+        heading: Cronjob
+        intro: Trage diese Adresse beim Hoster als Cronjob ein, am besten stündlich. Dann kommt die Zusammenfassung pünktlich um 22 Uhr, und unfertige Uploads werden regelmäßig aufgeräumt. Ohne Cronjob erledigt das der erste Seitenaufruf nach 22 Uhr.
+        url: Adresse für den Cronjob
+        copy: Adresse kopieren
+        secret: Die Adresse enthält ein Geheimnis. Gib sie nicht weiter.
+        missing: 'Es ist keine Cron-Adresse eingerichtet. Zusammenfassung und Aufräumen laufen beim ersten Seitenaufruf nach 22 Uhr. Für einen Cronjob trage in der Datei .env.local einen Wert für CRON_TOKEN ein (32 bis 128 Buchstaben und Ziffern).'
+    mail:
+        heading: E-Mail
+        transport: Versand
+        transport_none: Kein Versand
+        transport_native: Mailfunktion des Webspace
+        transport_smtp: SMTP-Postfach
+        transport_other: Eigene Einstellung
+        from: Absender
+        test: Testmail an mich senden
+        sent: 'Die Testmail an %email% ist abgeschickt. Wenn sie nicht ankommt, sieh bitte im Spam-Ordner nach.'
+        failed: 'Die Testmail ließ sich nicht senden. Antwort des Mailservers:'
+        none_hint: Es werden keine Mails versendet, also auch keine tägliche Zusammenfassung.
+        change_hint: 'Den Versand änderst du in der Datei .env.local im Programmordner (MAILER_DSN und MAILER_FROM).'
+        test_subject: Fotokoha – Testmail
+        test_body: Diese Mail zeigt, dass der Versand aus Fotokoha funktioniert.
+    server:
+        heading: Server
+        version: Version von Fotokoha
+        version_dev: Entwicklungsstand
+        free_space: Freier Speicher in der Ablage
+        free_space_unknown: unbekannt

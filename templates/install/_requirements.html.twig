@@ -1,0 +1,19 @@
+<ul class="check-list">
+    {% for requirement in requirements %}
+        <li>
+            <span>
+                {{ ('requirement.' ~ requirement.name)|trans({'%detail%': requirement.detail}) }}
+                {% if not requirement.met %}
+                    <span class="muted check-list__hint">{{ ('requirement.' ~ requirement.name ~ '_missing')|trans({'%detail%': requirement.detail}) }}</span>
+                {% endif %}
+            </span>
+            {% if requirement.met %}
+                <span class="badge badge--open">{{ 'requirement.state.met'|trans }}</span>
+            {% elseif requirement.required %}
+                <span class="badge badge--missing">{{ 'requirement.state.missing'|trans }}</span>
+            {% else %}
+                <span class="badge badge--closed">{{ 'requirement.state.optional'|trans }}</span>
+            {% endif %}
+        </li>
+    {% endfor %}
+</ul>

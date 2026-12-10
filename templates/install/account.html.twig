@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'install.title'|trans }}{% endblock %}
+{% block brand_route %}install_start{% endblock %}
+{% block main_class %}site-main--narrow{% endblock %}
+
+{% block body %}
+    <h1>{{ 'install.account.heading'|trans }}</h1>
+    <p>{{ 'install.account.intro'|trans }}</p>
+
+    {{ form_start(form, {attr: {class: 'card'}}) }}
+        {{ form_errors(form) }}
+        {{ form_row(form.email) }}
+        {{ form_row(form.password) }}
+        {{ form_row(form.receivesDigest) }}
+        <div class="actions">
+            <button type="submit" class="button">{{ 'install.account.submit'|trans }}</button>
+            <a class="button button--secondary" href="{{ path('install_settings') }}">{{ 'install.account.back'|trans }}</a>
+        </div>
+    {{ form_end(form) }}
+{% endblock %}

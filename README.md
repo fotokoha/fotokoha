@@ -8,7 +8,7 @@ everything by FTP from an `event/uploader/` folder structure.
 Fotokoha runs on plain PHP webspace without SSH and is released under the
 MIT license.
 
-> **Status:** early development. There is no usable release yet. The flow from creating an event to collecting the files works; rate limiting, security headers, the daily digest and the installer are still being built.
+> **Status:** in development, no stable release yet. Everything from installing on webspace to collecting the files works; the English interface, the documentation and tests on real hosters are still to come.
 
 ## About the name
 
@@ -51,6 +51,35 @@ eingeladen, ein Issue zu eröffnen.
 
 Imagick and a cron job are optional and unlock extra features.
 
+## Installation
+
+No console is needed, only FTP and a browser.
+
+1. Download `fotokoha-<version>.zip` from the
+   [releases](https://github.com/sh-si/fotokoha/releases) and unpack it. It
+   contains all dependencies.
+2. Create a MySQL or MariaDB database in your hoster's control panel.
+3. Upload the folder `fotokoha` by FTP and point your domain or subdomain
+   at its subfolder `public/`. Nothing outside `public/` is meant to be
+   reachable from the web.
+4. Open the site. The installer checks the server, asks for the database
+   access, the storage folder, how mail is sent and the first admin
+   account, creates the tables and then removes itself.
+5. Optional: enter the cron address shown under "System" in the admin area
+   as an hourly cron job at your hoster. Without it, the daily digest and
+   the cleanup run on the first page request after 22:00.
+
+The settings are kept in the file `.env.local` in the program folder and
+can be changed there.
+
+### Updating
+
+Unpack the new ZIP and upload it over the old files. `.env.local` and the
+folder `var/` (with the uploads, unless you chose another storage folder)
+are not part of the ZIP and stay as they are. Then open the admin area: if
+the new version needs changes to the database, a page offers to apply them
+at the push of a button.
+
 ## Development
 
 You need either PHP 8.2+ with Composer and a MySQL or MariaDB server, or
@@ -66,6 +95,18 @@ docker compose build php
 docker compose run --rm php composer install
 docker compose run --rm php composer check
 ```
+
+To try a release the way it runs on webspace, build the ZIP and start the
+Apache container that stands in for a hoster (see the comments in
+`compose.yaml`):
+
+```sh
+docker compose run --rm php bin/build-release.sh dev
+docker compose --profile webspace up webspace
+```
+
+Pushing a tag like `v1.0.0` lets GitHub Actions build the ZIP and publish
+it as a release.
 
 `composer check` runs the same chain as CI: code style, static analysis,
 architecture rules and tests. See [CONTRIBUTING.md](CONTRIBUTING.md) for

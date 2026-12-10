@@ -18,6 +18,30 @@ services:
       database:
         condition: service_healthy
 
+  # A release ZIP on something like real webspace. Build the ZIP first:
+  #   docker compose run --rm php bin/build-release.sh dev
+  #   docker compose --profile webspace up webspace
+  # then open http://localhost:8090 (another port: WEBSPACE_PORT) and install with database server
+  # "database", user "root", password "fotokoha" and a database of your own
+  # (create one with: docker compose exec database mariadb -pfotokoha -e "CREATE DATABASE webspace").
+  webspace:
+    profiles: [webspace]
+    build:
+      context: docker/webspace
+    volumes:
+      - ./.tmp/release/fotokoha:/var/www/fotokoha
+    ports:
+      - '${WEBSPACE_PORT:-8090}:80'
+    environment:
+      HOST_UID: ${HOST_UID:-1000}
+      HOST_GID: ${HOST_GID:-1000}
+    # Apache's workers run as the developer, like PHP on webspace runs as
+    # the FTP user: what the application writes stays the developer's.
+    command: sh -c 'groupmod -o -g "$$HOST_GID" www-data && usermod -o -u "$$HOST_UID" www-data && exec apache2-foreground'
+    depends_on:
+      database:
+        condition: service_healthy
+
   database:
     image: mariadb:11.4
     environment:

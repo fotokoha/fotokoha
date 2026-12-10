@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'install.title'|trans }}{% endblock %}
+{% block brand_route %}install_start{% endblock %}
+{% block main_class %}site-main--narrow{% endblock %}
+
+{% block body %}
+    <h1>{{ 'install.start.heading'|trans }}</h1>
+    <p>{{ 'install.start.intro'|trans }}</p>
+
+    <section class="card" aria-labelledby="requirements-heading">
+        <h2 id="requirements-heading">{{ 'install.start.requirements'|trans }}</h2>
+        {{ include('install/_requirements.html.twig') }}
+    </section>
+
+    {% if canContinue %}
+        <p><a class="button" href="{{ path('install_settings') }}">{{ 'install.start.continue'|trans }}</a></p>
+    {% else %}
+        <p class="notice notice--error">{{ 'install.start.blocked'|trans }}</p>
+        <p><a class="button button--secondary" href="{{ path('install_start') }}">{{ 'install.start.check_again'|trans }}</a></p>
+    {% endif %}
+{% endblock %}

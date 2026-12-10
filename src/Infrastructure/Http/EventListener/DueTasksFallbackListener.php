@@ -24,6 +24,7 @@ final readonly class DueTasksFallbackListener
     public function __construct(
         private DueTasksRunner $dueTasks,
         private LoggerInterface $logger,
+        private bool $installed,
     ) {
     }
 
@@ -33,6 +34,11 @@ final readonly class DueTasksFallbackListener
         $route = $request->attributes->get('_route');
 
         if (!$event->isMainRequest() || !$request->isMethod('GET') || !\is_string($route) || 'cron' === $route) {
+            return;
+        }
+
+        // Not while the installer or a pending update keeps the site closed.
+        if (!$this->installed || !$event->getResponse()->isSuccessful()) {
             return;
         }
 

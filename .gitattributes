@@ -1,2 +1,22 @@
 * text=auto eol=lf
 *.php diff=php
+*.sh text eol=lf
+
+# Not part of a release ZIP (bin/build-release.sh exports with git archive).
+/.editorconfig          export-ignore
+/.env.dev               export-ignore
+/.env.test              export-ignore
+/.gitattributes         export-ignore
+/.github                export-ignore
+/.gitignore             export-ignore
+/.php-cs-fixer.dist.php export-ignore
+/CLAUDE.md              export-ignore
+/CONTRIBUTING.md        export-ignore
+/bin/build-release.sh   export-ignore
+/compose.yaml           export-ignore
+/deptrac.yaml           export-ignore
+/docker                 export-ignore
+/docs                   export-ignore
+/phpstan.dist.neon      export-ignore
+/phpunit.dist.xml       export-ignore
+/tests                  export-ignore

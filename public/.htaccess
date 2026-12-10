@@ -1,0 +1,46 @@
+# The web root of Fotokoha: point the domain or subdomain at this folder.
+
+<IfModule mod_authz_core.c>
+    Require all granted
+</IfModule>
+
+DirectoryIndex index.php
+
+<IfModule mod_negotiation.c>
+    Options -MultiViews
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Works in the root of a domain and in a subfolder alike.
+    RewriteCond %{REQUEST_URI}::$0 ^(/.+)/(.*)::\2$
+    RewriteRule .* - [E=BASE:%1]
+
+    RewriteCond %{ENV:REDIRECT_STATUS} =""
+    RewriteRule ^index\.php(?:/(.*)|$) %{ENV:BASE}/$1 [R=301,L]
+
+    # Files that exist are served as they are, everything else is a page.
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ %{ENV:BASE}/index.php [L]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    <IfModule mod_alias.c>
+        RedirectMatch 307 ^/$ /index.php/
+    </IfModule>
+</IfModule>
+
+# Pages get their headers from the application. These are for the files
+# Apache serves itself.
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js|json|svg|png|jpg|ico|woff2)$">
+        Header set X-Content-Type-Options "nosniff"
+        Header set X-Robots-Tag "noindex, nofollow"
+    </FilesMatch>
+
+    # Built assets carry a hash of their content in the name.
+    <If "%{REQUEST_URI} =~ m#/assets/#">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </If>
+</IfModule>

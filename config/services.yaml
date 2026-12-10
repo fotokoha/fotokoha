@@ -8,6 +8,8 @@ parameters:
     app.chunk_dir: '%env(resolve:CHUNK_DIR)%'
     app.thumbnail_dir: '%env(resolve:THUMBNAIL_DIR)%'
     app.mail_from: '%env(MAILER_FROM)%'
+    # Where the installer keeps the settings of this installation.
+    app.env_file: '%kernel.project_dir%/.env.local'
     # Accepted formats, as media types. Remove a line to stop accepting it.
     app.accepted_media_types:
         - image/jpeg
@@ -29,6 +31,10 @@ services:
             string $chunkDir: '%app.chunk_dir%'
             string $thumbnailDir: '%app.thumbnail_dir%'
             string $mailFrom: '%app.mail_from%'
+            string $envFile: '%app.env_file%'
+            string $projectDir: '%kernel.project_dir%'
+            string $cacheDir: '%kernel.cache_dir%'
+            bool $installed: '%env(bool:APP_INSTALLED)%'
             string $lockDir: '%kernel.project_dir%/var/locks'
             array $acceptedMediaTypes: '%app.accepted_media_types%'
 
@@ -41,7 +47,14 @@ services:
         resource: '../src/Infrastructure/'
         exclude:
             - '../src/Infrastructure/Kernel.php'
+            - '../src/Infrastructure/Install/DatabaseAccess.php'
+            - '../src/Infrastructure/Install/Requirement.php'
+            - '../src/Infrastructure/Install/ReleaseVersion.php'
             - '../src/Infrastructure/Persistence/AppState/AppStateEntry.php'
             - '../src/Infrastructure/Persistence/Migrations/'
             - '../src/Infrastructure/Persistence/Type/'
             - '../src/Infrastructure/Http/Security/AdminIdentity.php'
+
+when@test:
+    parameters:
+        app.env_file: '%kernel.project_dir%/.tmp/test/env.local'
