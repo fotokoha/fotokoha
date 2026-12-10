@@ -29,3 +29,6 @@
 /public/assets/
 /assets/vendor/
 ###< symfony/asset-mapper ###
+
+# Written by Symfony in development for editors; the project configures in YAML.
+/config/reference.php
