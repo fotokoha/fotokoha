@@ -3,6 +3,14 @@
 Thank you for helping. Code, identifiers and documentation are written in
 English. The user interface is translated into German and English.
 
+## License of contributions
+
+Fotokoha is licensed under the GNU Affero General Public License,
+version 3 or later (`AGPL-3.0-or-later`). By submitting a contribution
+you agree that it is published under that license. New dependencies must
+have a license compatible with it (MIT, BSD, Apache-2.0, LGPL and GPL-3
+are; check with `composer licenses`).
+
 ## Setup
 
 ```sh

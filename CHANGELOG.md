@@ -11,6 +11,10 @@ Entries marked **Update note** need attention when updating.
 First public version. Nothing has been released yet; this section becomes
 1.0.0.
 
+Licensed under the GNU Affero General Public License, version 3 or later
+(earlier development snapshots said MIT; no release was published under
+it).
+
 ### Added
 
 - Events with a time-limited upload link (at most 30 days), a storage

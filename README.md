@@ -5,8 +5,8 @@ link, agree to a rights declaration and upload their photos and videos from
 their phone. Each uploader sees only their own files. The admin collects
 everything by FTP from an `event/uploader/` folder structure.
 
-Fotokoha runs on plain PHP webspace without SSH and is released under the
-MIT license.
+Fotokoha runs on plain PHP webspace without SSH and is free software under
+the GNU Affero General Public License, version 3 or later.
 
 > **Status:** release candidate for version 1.0. The software is complete; the tests on real webspace with real phones ([checklist](docs/release-checklist.md)) are still to be done, and no release has been published yet.
 
@@ -133,4 +133,21 @@ the individual commands and the architecture rules.
 
 ## License
 
-[MIT](LICENSE)
+Copyright (C) 2026 Fotokoha contributors
+
+Fotokoha is free software: you can redistribute it and/or modify it under
+the terms of the [GNU Affero General Public License](LICENSE) as published
+by the Free Software Foundation, either version 3 of the License, or (at
+your option) any later version. It is distributed in the hope that it
+will be useful, but without any warranty; see the license for details.
+
+What that means in practice:
+
+- A club may install and use Fotokoha as it is, free of charge and
+  without further obligations.
+- Whoever runs a **modified** version for others must offer those users
+  the source code of that version (section 13 of the license). The link
+  to the source in the footer of every page is there for that; if you
+  change the program, point it to your own source.
+- Whoever passes Fotokoha on, changed or not, does so under the same
+  license.

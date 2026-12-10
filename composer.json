@@ -1,7 +1,7 @@
 {
     "name": "fotokoha/fotokoha",
     "type": "project",
-    "license": "MIT",
+    "license": "AGPL-3.0-or-later",
     "description": "One-off photo and video uploader for clubs: members hand over their event pictures through a time-limited link.",
     "minimum-stability": "stable",
     "prefer-stable": true,

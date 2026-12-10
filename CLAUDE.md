@@ -53,7 +53,7 @@ Notes:
 
 ## What Fotokoha is
 
-A one-off upload tool for clubs: members open a time-limited link, agree to a rights declaration and upload photos and videos of an event from their phone. Each uploader sees only their own files. The admin collects the files by FTP from an `event/uploader/` folder structure. MIT-licensed open source.
+A one-off upload tool for clubs: members open a time-limited link, agree to a rights declaration and upload photos and videos of an event from their phone. Each uploader sees only their own files. The admin collects the files by FTP from an `event/uploader/` folder structure. Free software under AGPL-3.0-or-later (changed from MIT before the first release, on the maintainer's decision; the plan may still say MIT). The footer link to the source is also what section 13 of the licence asks for, so it must stay on every page.
 
 ## Constraints that shape every design choice
 

@@ -22,7 +22,7 @@ about:
     purpose: 'Genau dafür ist diese Software da: Nach einer Veranstaltung bringen Mitglieder ihre Fotos und Videos mit und überlassen sie ihrem Verein.'
     respect: Wir verwenden das Wort mit Respekt vor seiner Herkunft. Koha ist eine gelebte kulturelle Praxis und mehr als ein Wort für „Geschenk“.
     project_heading: Das Projekt
-    project: Fotokoha ist freie Software unter der MIT-Lizenz. Jeder Verein kann sie auf eigenem Webspace betreiben. Quelltext, Anleitung und die Möglichkeit, Fehler zu melden, findest du auf GitHub.
+    project: Fotokoha ist freie Software unter der GNU Affero General Public License (AGPL), Version 3 oder später. Jeder Verein kann sie auf eigenem Webspace betreiben. Quelltext, Anleitung und die Möglichkeit, Fehler zu melden, findest du auf GitHub.
     project_link: Fotokoha auf GitHub
 
 home:
