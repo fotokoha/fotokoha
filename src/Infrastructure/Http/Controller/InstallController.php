@@ -65,6 +65,7 @@ final class InstallController extends AbstractController
             'dbHost' => 'localhost',
             'dbPort' => 3306,
             'storageDir' => $this->projectDir.'/var/storage',
+            'locale' => \in_array($request->getLocale(), ['de', 'en'], true) ? $request->getLocale() : 'de',
             'timezone' => 'Europe/Berlin',
             'mailTransport' => InstallSettingsType::MAIL_NATIVE,
             'smtpPort' => 587,
@@ -72,7 +73,7 @@ final class InstallController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            /** @var array{dbHost: string, dbPort: int, dbName: string, dbUser: string, dbPassword: ?string, storageDir: string, timezone: string, mailTransport: string, mailFrom: ?string, smtpHost: ?string, smtpPort: int, smtpUser: ?string, smtpPassword: ?string} $data */
+            /** @var array{dbHost: string, dbPort: int, dbName: string, dbUser: string, dbPassword: ?string, storageDir: string, locale: string, timezone: string, mailTransport: string, mailFrom: ?string, smtpHost: ?string, smtpPort: int, smtpUser: ?string, smtpPassword: ?string} $data */
             $data = $form->getData();
             $database = new DatabaseAccess($data['dbHost'], $data['dbPort'], $data['dbName'], $data['dbUser'], (string) $data['dbPassword']);
             $storageDir = rtrim($data['storageDir'], '/\\');
@@ -94,7 +95,10 @@ final class InstallController extends AbstractController
                     'APP_SECRET' => bin2hex(random_bytes(32)),
                     'DATABASE_URL' => $database->url(),
                     'STORAGE_DIR' => $storageDir,
+                    'APP_LOCALE' => $data['locale'],
                     'APP_TIMEZONE' => $data['timezone'],
+                    // The address the installing admin is using right now.
+                    'APP_URL' => $request->getSchemeAndHttpHost(),
                     'MAILER_DSN' => self::mailerDsn($data),
                     'CRON_TOKEN' => bin2hex(random_bytes(24)),
                     'APP_INSTALLED' => '0',

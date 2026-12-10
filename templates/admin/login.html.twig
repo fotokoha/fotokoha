@@ -22,4 +22,5 @@
         <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
         <button type="submit" class="button">{{ 'login.submit'|trans }}</button>
     </form>
+    <p><a href="{{ path('admin_password_forgot') }}">{{ 'login.forgot'|trans }}</a></p>
 {% endblock %}

@@ -31,7 +31,7 @@ final class InstallerTest extends WebTestCase
         @unlink($this->envFile);
 
         $this->setEnv('APP_INSTALLED', '0');
-        $this->client = static::createClient();
+        $this->client = static::createClient(server: ['HTTP_ACCEPT_LANGUAGE' => 'de']);
     }
 
     protected function tearDown(): void
@@ -105,6 +105,7 @@ final class InstallerTest extends WebTestCase
 
         $this->client->submitForm('Speichern und weiter', $this->settings([
             'install_settings[timezone]' => 'Europe/Vienna',
+            'install_settings[locale]' => 'en',
             'install_settings[mailTransport]' => 'smtp',
             'install_settings[mailFrom]' => 'fotos@verein.example',
             'install_settings[smtpHost]' => 'mail.verein.example',
@@ -126,6 +127,8 @@ final class InstallerTest extends WebTestCase
         );
         self::assertSame($this->storageDir, $written['STORAGE_DIR']);
         self::assertSame('Europe/Vienna', $written['APP_TIMEZONE']);
+        self::assertSame('en', $written['APP_LOCALE']);
+        self::assertSame('http://localhost', $written['APP_URL']);
         self::assertSame('smtp://fotos%40verein.example:se%3Acret%2F50%25%20%22%24HOME%22@mail.verein.example:587', $written['MAILER_DSN']);
         self::assertSame('fotos@verein.example', $written['MAILER_FROM']);
         self::assertIsString($written['APP_SECRET']);
@@ -159,7 +162,7 @@ final class InstallerTest extends WebTestCase
         // The next request reads the new setting.
         $this->setEnv('APP_INSTALLED', '1');
         self::ensureKernelShutdown();
-        $client = static::createClient();
+        $client = static::createClient(server: ['HTTP_ACCEPT_LANGUAGE' => 'de']);
         self::getContainer()->get('cache.rate_limiter')->clear();
 
         $client->request('GET', '/install');

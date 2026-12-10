@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'reset.forgot.title'|trans }}{% endblock %}
+{% block main_class %}site-main--narrow{% endblock %}
+
+{% block body %}
+    <h1>{{ 'reset.forgot.title'|trans }}</h1>
+
+    {% if available %}
+        <p>{{ 'reset.forgot.intro'|trans }}</p>
+
+        {{ form_start(form, {attr: {class: 'card'}}) }}
+            {{ form_errors(form) }}
+            {{ form_row(form.email) }}
+            <div class="actions">
+                <button type="submit" class="button">{{ 'reset.forgot.submit'|trans }}</button>
+                <a class="button button--secondary" href="{{ path('admin_login') }}">{{ 'reset.back'|trans }}</a>
+            </div>
+        {{ form_end(form) }}
+    {% else %}
+        <p class="notice notice--error">{{ 'reset.forgot.unavailable'|trans }}</p>
+        <div class="actions">
+            <a class="button button--secondary" href="{{ path('admin_login') }}">{{ 'reset.back'|trans }}</a>
+        </div>
+    {% endif %}
+{% endblock %}

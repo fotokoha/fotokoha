@@ -31,7 +31,7 @@ final class RateLimitTest extends WebTestCase
         TemporaryFolder::fresh('chunks');
 
         // Without debug, so the pages are those a visitor gets.
-        $this->client = static::createClient(['debug' => false]);
+        $this->client = static::createClient(['debug' => false], ['HTTP_ACCEPT_LANGUAGE' => 'de']);
         self::resetDatabaseAndLimiters();
     }
 

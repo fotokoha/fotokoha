@@ -32,6 +32,8 @@ security:
 
     access_control:
         - { path: ^/admin/login$, roles: PUBLIC_ACCESS }
+        # Whoever forgot the password cannot log in to ask for a new one.
+        - { path: ^/admin/password/(forgot$|reset/), roles: PUBLIC_ACCESS }
         # After an update the login itself may need the migrations first.
         - { path: ^/admin/update$, roles: PUBLIC_ACCESS }
         - { path: ^/admin, roles: ROLE_ADMIN }

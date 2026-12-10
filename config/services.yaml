@@ -34,7 +34,10 @@ services:
             string $envFile: '%app.env_file%'
             string $projectDir: '%kernel.project_dir%'
             string $cacheDir: '%kernel.cache_dir%'
+            string $logDir: '%kernel.logs_dir%'
             bool $installed: '%env(bool:APP_INSTALLED)%'
+            string $clubLocale: '%kernel.default_locale%'
+            string $siteUrl: '%env(APP_URL)%'
             string $lockDir: '%kernel.project_dir%/var/locks'
             array $acceptedMediaTypes: '%app.accepted_media_types%'
 
@@ -54,6 +57,14 @@ services:
             - '../src/Infrastructure/Persistence/Migrations/'
             - '../src/Infrastructure/Persistence/Type/'
             - '../src/Infrastructure/Http/Security/AdminIdentity.php'
+
+# On webspace the server's error log is often out of reach. A release
+# therefore writes warnings and errors to var/log/fotokoha.log, which the
+# System page shows. Development keeps Symfony's logger.
+when@prod:
+    services:
+        logger:
+            alias: Fotokoha\Infrastructure\System\ErrorLog
 
 when@test:
     parameters:

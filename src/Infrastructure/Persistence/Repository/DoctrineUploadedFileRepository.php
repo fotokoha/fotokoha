@@ -31,6 +31,15 @@ final readonly class DoctrineUploadedFileRepository implements UploadedFileRepos
         return $this->entityManager->find(UploadedFile::class, $id);
     }
 
+    public function removeOfSession(UploaderSessionId $sessionId): void
+    {
+        foreach ($this->ofSession($sessionId) as $file) {
+            $this->entityManager->remove($file);
+        }
+
+        $this->entityManager->flush();
+    }
+
     public function ofSession(UploaderSessionId $sessionId): array
     {
         return $this->entityManager->getRepository(UploadedFile::class)->findBy(

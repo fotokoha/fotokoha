@@ -36,7 +36,7 @@ final class TusUploadTest extends WebTestCase
         $this->storage = TemporaryFolder::fresh('storage');
         TemporaryFolder::fresh('chunks');
 
-        $this->client = static::createClient();
+        $this->client = static::createClient(server: ['HTTP_ACCEPT_LANGUAGE' => 'de']);
         self::resetDatabaseAndLimiters();
         $this->link = '/u/'.$this->createEvent();
         $this->startSession('Anna Müller');

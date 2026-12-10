@@ -81,7 +81,7 @@ final class LoginTest extends AdminWebTestCase
     public function testAnUnknownAddressIsARealNotFoundPageInTheSiteLayout(): void
     {
         self::ensureKernelShutdown();
-        $client = static::createClient(['debug' => false]);
+        $client = static::createClient(['debug' => false], ['HTTP_ACCEPT_LANGUAGE' => 'de']);
         $client->request('GET', '/no-such-page');
 
         self::assertResponseStatusCodeSame(404);

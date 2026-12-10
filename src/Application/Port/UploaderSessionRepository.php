@@ -20,6 +20,8 @@ interface UploaderSessionRepository
 
     public function ofEventAndFolder(EventId $eventId, FolderName $folder): ?UploaderSession;
 
+    public function remove(UploaderSession $session): void;
+
     /**
      * @return list<UploaderSession>
      */

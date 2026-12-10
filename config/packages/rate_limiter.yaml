@@ -23,6 +23,18 @@ framework:
             limit: 1000
             rate: { interval: '1 minute', amount: 300 }
             lock_factory: null
+        # Requests for a password reset mail, per address of the sender ...
+        admin_reset:
+            policy: sliding_window
+            limit: 5
+            interval: '60 minutes'
+            lock_factory: null
+        # ... and per mailbox, so nobody's inbox can be flooded.
+        admin_reset_address:
+            policy: sliding_window
+            limit: 3
+            interval: '60 minutes'
+            lock_factory: null
 
 when@test:
     framework:

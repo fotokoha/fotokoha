@@ -1,0 +1,17 @@
+event:
+    error:
+        folder_characters: 'Allowed are lower-case letters, digits, dot, dash and underscore; the first character is a letter or a digit.'
+account:
+    error:
+        current_password: The current password is not correct.
+        password_mismatch: The two passwords do not match.
+entry:
+    error:
+        consent_required: Please agree to the rights declaration. Without agreement you cannot upload anything.
+install:
+    error:
+        storage_absolute: 'Please enter the complete path, starting with “/”.'
+        storage_characters: The path must not contain a percent sign.
+        characters: Quotes and control characters are not possible here.
+        mail_from_missing: A sender address is needed for sending.
+        smtp_host_missing: Please enter the SMTP server.

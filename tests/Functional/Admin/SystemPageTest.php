@@ -83,7 +83,7 @@ final class SystemPageTest extends AdminWebTestCase
     {
         $this->setEnv($variable, $value);
         self::ensureKernelShutdown();
-        $this->client = static::createClient();
+        $this->client = static::createClient(server: ['HTTP_ACCEPT_LANGUAGE' => 'de']);
         $this->logIn();
     }
 }

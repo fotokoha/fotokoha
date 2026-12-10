@@ -17,6 +17,11 @@ interface UploadedFileRepository
     public function ofId(UploadedFileId $id): ?UploadedFile;
 
     /**
+     * Forgets every file of this session, in whatever status.
+     */
+    public function removeOfSession(UploaderSessionId $sessionId): void;
+
+    /**
      * @return list<UploadedFile> in every status, oldest first
      */
     public function ofSession(UploaderSessionId $sessionId): array;

@@ -68,6 +68,12 @@ final class InstallSettingsType extends AbstractType
                     new Assert\Callback(self::fitsTheSettingsFile(...)),
                 ],
             ])
+            ->add('locale', ChoiceType::class, [
+                'label' => 'install.field.locale',
+                'help' => 'install.field.locale_help',
+                'choices' => ['Deutsch' => 'de', 'English' => 'en'],
+                'choice_translation_domain' => false,
+            ])
             ->add('timezone', TimezoneType::class, [
                 'label' => 'install.field.timezone',
                 'help' => 'install.field.timezone_help',

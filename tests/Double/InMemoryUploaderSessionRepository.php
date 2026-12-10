@@ -50,6 +50,11 @@ final class InMemoryUploaderSessionRepository implements UploaderSessionReposito
         return null;
     }
 
+    public function remove(UploaderSession $session): void
+    {
+        unset($this->sessions[$session->id()->value]);
+    }
+
     public function ofEvent(EventId $eventId): array
     {
         return array_values(array_filter(

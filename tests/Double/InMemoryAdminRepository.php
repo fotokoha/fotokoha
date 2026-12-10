@@ -37,6 +37,19 @@ final class InMemoryAdminRepository implements AdminRepository
         return null;
     }
 
+    public function ofResetTokenHash(string $hash): ?AdminUser
+    {
+        foreach ($this->admins as $admin) {
+            $property = new \ReflectionProperty($admin, 'resetTokenHash');
+
+            if ($property->getValue($admin) === $hash) {
+                return $admin;
+            }
+        }
+
+        return null;
+    }
+
     public function remove(AdminUser $admin): void
     {
         unset($this->admins[$admin->id()->value]);

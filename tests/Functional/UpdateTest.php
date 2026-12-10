@@ -19,7 +19,7 @@ final class UpdateTest extends WebTestCase
 
     protected function setUp(): void
     {
-        $this->client = static::createClient();
+        $this->client = static::createClient(server: ['HTTP_ACCEPT_LANGUAGE' => 'de']);
     }
 
     protected function tearDown(): void

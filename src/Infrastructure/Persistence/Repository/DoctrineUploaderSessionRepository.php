@@ -42,6 +42,12 @@ final readonly class DoctrineUploaderSessionRepository implements UploaderSessio
         ]);
     }
 
+    public function remove(UploaderSession $session): void
+    {
+        $this->entityManager->remove($session);
+        $this->entityManager->flush();
+    }
+
     public function ofEvent(EventId $eventId): array
     {
         return $this->entityManager->getRepository(UploaderSession::class)->findBy(

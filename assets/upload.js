@@ -14,7 +14,8 @@ const ERROR_HEADER = 'X-Fotokoha-Error';
 const errorCodeOf = (error) => error?.originalResponse?.getHeader(ERROR_HEADER) ?? null;
 
 const uppy = new Uppy({
-    locale: German,
+    // Uppy speaks English by itself.
+    locale: document.documentElement.lang.startsWith('de') ? German : undefined,
     autoProceed: true,
     restrictions: {
         maxFileSize: Number(root.dataset.maxFileSize),

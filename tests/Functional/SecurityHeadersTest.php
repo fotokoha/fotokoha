@@ -23,7 +23,7 @@ final class SecurityHeadersTest extends WebTestCase
         TemporaryFolder::fresh('storage');
         TemporaryFolder::fresh('chunks');
 
-        $this->client = static::createClient();
+        $this->client = static::createClient(server: ['HTTP_ACCEPT_LANGUAGE' => 'de']);
         self::resetDatabaseAndLimiters();
     }
 
@@ -96,7 +96,7 @@ final class SecurityHeadersTest extends WebTestCase
     public function testTheErrorPagesOfTheLiveSiteCarryThePolicy(): void
     {
         self::ensureKernelShutdown();
-        $client = static::createClient(['debug' => false]);
+        $client = static::createClient(['debug' => false], ['HTTP_ACCEPT_LANGUAGE' => 'de']);
         $client->request('GET', '/no-such-page');
 
         self::assertResponseStatusCodeSame(404);

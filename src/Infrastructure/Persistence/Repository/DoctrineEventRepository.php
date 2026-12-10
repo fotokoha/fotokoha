@@ -38,6 +38,12 @@ final readonly class DoctrineEventRepository implements EventRepository
         return $this->entityManager->getRepository(Event::class)->findOneBy(['folder' => $folder]);
     }
 
+    public function remove(Event $event): void
+    {
+        $this->entityManager->remove($event);
+        $this->entityManager->flush();
+    }
+
     public function all(): array
     {
         return $this->entityManager->getRepository(Event::class)->findBy([], ['date' => 'DESC', 'id' => 'ASC']);

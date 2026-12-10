@@ -34,7 +34,7 @@ final class ScheduledWorkTest extends WebTestCase
         TemporaryFolder::fresh('storage');
         $this->chunks = TemporaryFolder::fresh('chunks');
 
-        $this->client = static::createClient();
+        $this->client = static::createClient(server: ['HTTP_ACCEPT_LANGUAGE' => 'de']);
         self::resetDatabaseAndLimiters();
         self::getContainer()->get(RegisterAdminHandler::class)(new RegisterAdmin('vorstand@verein.example', 'correct horse battery'));
     }
@@ -60,7 +60,7 @@ final class ScheduledWorkTest extends WebTestCase
 
         try {
             self::ensureKernelShutdown();
-            $client = static::createClient();
+            $client = static::createClient(server: ['HTTP_ACCEPT_LANGUAGE' => 'de']);
             $client->request('GET', self::CRON);
 
             self::assertResponseStatusCodeSame(404);

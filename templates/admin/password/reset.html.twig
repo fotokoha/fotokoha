@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'reset.new.title'|trans }}{% endblock %}
+{% block main_class %}site-main--narrow{% endblock %}
+
+{% block body %}
+    <h1>{{ 'reset.new.title'|trans }}</h1>
+
+    {{ form_start(form, {attr: {class: 'card'}}) }}
+        {{ form_errors(form) }}
+        {{ form_row(form.newPassword) }}
+        <div class="actions">
+            <button type="submit" class="button">{{ 'action.save'|trans }}</button>
+        </div>
+    {{ form_end(form) }}
+{% endblock %}

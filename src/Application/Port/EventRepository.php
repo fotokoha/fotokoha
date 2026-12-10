@@ -19,6 +19,8 @@ interface EventRepository
 
     public function ofFolder(FolderName $folder): ?Event;
 
+    public function remove(Event $event): void;
+
     /**
      * @return list<Event>
      */

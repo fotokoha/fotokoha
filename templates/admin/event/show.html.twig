@@ -39,6 +39,51 @@
         <p class="muted">{{ 'event.show.collect_hint'|trans }}</p>
     </section>
 
+    <section class="card" aria-labelledby="uploaders-heading">
+        <h2 id="uploaders-heading">{{ 'event.uploaders.heading'|trans }}</h2>
+        {% if uploaders is empty %}
+            <p class="muted">{{ 'event.uploaders.empty'|trans }}</p>
+        {% else %}
+            <ul class="record-list">
+                {% for uploader in uploaders %}
+                    <li>
+                        <div>
+                            <strong>{{ uploader.session.displayName.value }}</strong>
+                            <span class="path">{{ uploader.session.folder.value }}/</span>
+                            <span class="muted">
+                                {{ 'event.uploaders.since'|trans({'%since%': uploader.session.startedAt|format_datetime('medium', 'short', locale=app.locale)}) }} ·
+                                {{ 'event.fact.files_waiting'|trans({'%count%': uploader.storedFiles}) }}
+                                {%- if uploader.collectedFiles > 0 %}, {{ 'event.fact.files_collected'|trans({'%count%': uploader.collectedFiles}) }}{% endif %}
+                            </span>
+                        </div>
+                        {% if uploader.storedFiles == 0 %}
+                            <form method="post" action="{{ path('admin_event_uploader_remove', {id: event.id.value, sessionId: uploader.session.id.value}) }}" data-confirm="{{ 'event.uploaders.remove_confirm'|trans({'%name%': uploader.session.displayName.value}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('remove-uploader') }}">
+                                <button type="submit" class="button button--danger">{{ 'event.uploaders.remove'|trans }} <span class="visually-hidden">{{ uploader.session.displayName.value }}</span></button>
+                            </form>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+            <p class="muted">{{ 'event.uploaders.remove_hint'|trans }}</p>
+        {% endif %}
+    </section>
+
+    {% if not overview.acceptingUploads %}
+        <section class="card" aria-labelledby="delete-heading">
+            <h2 id="delete-heading">{{ 'event.delete.heading'|trans }}</h2>
+            <p>{{ 'event.delete.intro'|trans }}</p>
+            {% if overview.storedFiles == 0 %}
+                <form method="post" action="{{ path('admin_event_delete', {id: event.id.value}) }}" data-confirm="{{ 'event.delete.confirm'|trans({'%title%': event.title}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete-event') }}">
+                    <button type="submit" class="button button--danger">{{ 'event.delete.submit'|trans }}</button>
+                </form>
+            {% else %}
+                <p class="notice notice--error">{{ 'error.files_waiting'|trans }}</p>
+            {% endif %}
+        </section>
+    {% endif %}
+
     <div class="actions">
         {% if event.status.value == 'open' %}
             <a class="button button--secondary" href="{{ path('admin_event_edit', {id: event.id.value}) }}">{{ 'event.show.edit'|trans }}</a>

@@ -7,6 +7,8 @@ namespace Fotokoha\Infrastructure\Http\Controller\Admin;
 use Fotokoha\Application\Port\FileStorage;
 use Fotokoha\Infrastructure\Install\ReleaseVersion;
 use Fotokoha\Infrastructure\Install\Requirements;
+use Fotokoha\Infrastructure\Mail\MailSettings;
+use Fotokoha\Infrastructure\System\ErrorLog;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
@@ -26,15 +28,16 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 #[Route('/admin/system')]
 final class SystemController extends AbstractController
 {
+    private const LOG_ENTRIES = 20;
+
     public function __construct(
         private readonly Requirements $requirements,
         private readonly FileStorage $storage,
         #[Autowire('%env(CRON_TOKEN)%')]
         #[\SensitiveParameter]
         private readonly string $cronToken,
-        #[Autowire('%env(MAILER_DSN)%')]
-        #[\SensitiveParameter]
-        private readonly string $mailerDsn,
+        private readonly MailSettings $mailSettings,
+        private readonly ErrorLog $errorLog,
         private readonly string $mailFrom,
         private readonly string $projectDir,
     ) {
@@ -78,13 +81,10 @@ final class SystemController extends AbstractController
             'cronUrl' => 1 === preg_match('/^[A-Za-z0-9_-]{32,128}\z/', $this->cronToken)
                 ? $this->generateUrl('cron', ['token' => $this->cronToken], UrlGeneratorInterface::ABSOLUTE_URL)
                 : null,
-            'mailTransport' => match (strstr($this->mailerDsn, '://', true)) {
-                'null' => 'none',
-                'native', 'sendmail' => 'native',
-                'smtp', 'smtps' => 'smtp',
-                default => 'other',
-            },
+            'mailTransport' => $this->mailSettings->transport(),
             'mailFrom' => $this->mailFrom,
+            'logEntries' => $this->errorLog->latest(self::LOG_ENTRIES),
+            'logFile' => 'var/log/'.ErrorLog::FILE_NAME,
             'mailSentTo' => $mailSentTo,
             'mailError' => $mailError,
         ], new Response(status: null === $mailError ? Response::HTTP_OK : Response::HTTP_BAD_GATEWAY));

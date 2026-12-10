@@ -14,6 +14,7 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Translation\LocaleSwitcher;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 
@@ -30,7 +31,10 @@ final readonly class SymfonyDigestMailer implements DigestMailer
         private TranslatorInterface $translator,
         private UrlGeneratorInterface $urls,
         private LoggerInterface $logger,
+        private LocaleSwitcher $localeSwitcher,
         private string $mailFrom,
+        private string $clubLocale,
+        private string $siteUrl,
     ) {
     }
 
@@ -38,15 +42,17 @@ final readonly class SymfonyDigestMailer implements DigestMailer
     {
         $newFiles = array_sum(array_map(static fn (EventDigest $event): int => $event->newFiles, $digest->events));
 
-        $email = (new Email())
+        // The request that triggers the digest may be any visitor's. The
+        // mail is written in the club's language, not in that visitor's.
+        $email = $this->localeSwitcher->runWithLocale($this->clubLocale, fn (): Email => (new Email())
             ->from(new Address($this->mailFrom, 'Fotokoha'))
             ->to($recipient->value)
             ->subject($this->translator->trans('mail.digest.subject', ['%count%' => $newFiles]))
             ->text($this->twig->render('mail/digest.txt.twig', [
                 'digest' => $digest,
-                'locale' => $this->translator->getLocale(),
-                'adminUrl' => $this->urls->generate('admin_dashboard', [], UrlGeneratorInterface::ABSOLUTE_URL),
-            ]));
+                'locale' => $this->clubLocale,
+                'adminUrl' => $this->adminUrl(),
+            ])));
         $email->getHeaders()->addTextHeader('Auto-Submitted', 'auto-generated');
 
         try {
@@ -56,5 +62,20 @@ final readonly class SymfonyDigestMailer implements DigestMailer
             // their digest, nor break the request that triggered it.
             $this->logger->error('The digest could not be sent: {message}', ['message' => $error->getMessage()]);
         }
+    }
+
+    /**
+     * Starts with the configured address of the site. Taking the host from
+     * the current request instead would let whoever sends the first
+     * request after the digest hour, with a Host header of their choice,
+     * put a link to their own server into the admins' mail.
+     */
+    private function adminUrl(): string
+    {
+        if ('' === $this->siteUrl) {
+            return $this->urls->generate('admin_dashboard', [], UrlGeneratorInterface::ABSOLUTE_URL);
+        }
+
+        return rtrim($this->siteUrl, '/').$this->urls->generate('admin_dashboard');
     }
 }

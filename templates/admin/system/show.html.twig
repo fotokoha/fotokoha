@@ -66,4 +66,19 @@
         </dl>
         {{ include('install/_requirements.html.twig') }}
     </section>
+
+    <section class="card" aria-labelledby="log-heading">
+        <h2 id="log-heading">{{ 'system.log.heading'|trans }}</h2>
+        {% if logEntries is empty %}
+            <p>{{ 'system.log.empty'|trans }}</p>
+        {% else %}
+            <p>{{ 'system.log.intro'|trans({'%count%': logEntries|length}) }}</p>
+            <ol class="log-list">
+                {% for entry in logEntries %}
+                    <li class="break-anywhere">{{ entry }}</li>
+                {% endfor %}
+            </ol>
+        {% endif %}
+        <p class="muted">{{ 'system.log.file'|trans({'%file%': logFile}) }}</p>
+    </section>
 {% endblock %}

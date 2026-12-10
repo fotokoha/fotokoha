@@ -70,6 +70,43 @@ Fotokoha uses a hexagonal architecture. Deptrac enforces it.
   it set `DATABASE_URL` in `.env.local`.
 - `tests/Functional`: full flows over HTTP.
 
+Things that have cost time before:
+
+- A test client sends `Accept-Language: en-us` unless told otherwise, and
+  pages follow the browser. Tests that assert German text create the
+  client with `server: ['HTTP_ACCEPT_LANGUAGE' => 'de']`.
+- A test that boots the kernel with `debug => false` uses a compiled
+  container that is never refreshed. Delete `var/cache/test` after
+  changing services, listeners or configuration.
+- After changing a Doctrine mapping, generate a migration
+  (`bin/console doctrine:migrations:diff`) and commit it. It must run on
+  MySQL 8 and MariaDB.
+
+## Translations
+
+All text shown to people is a translation key in
+`translations/messages.<locale>.yaml` (form errors in
+`validators.<locale>.yaml`). German and English must have the same keys,
+placeholders and number of plural variants; `TranslationsTest` checks
+this. In a text with `|` plurals, do not start a variant with `word:`,
+which Symfony reads as a label.
+
+## Documentation
+
+`docs/` is written for two kinds of readers: club admins
+(`installation.md`, `operation.md`, `privacy-notice.md`) and developers
+(`architecture.md`, `adapters.md`). When a change alters what an admin
+sees or has to do, update the admin pages and `CHANGELOG.md` in the same
+pull request. A decision that later contributors might want to reverse
+belongs into `architecture.md` as an ADR.
+
+## Security
+
+Read [SECURITY.md](SECURITY.md) before touching uploads, storage,
+sessions or headers. Report vulnerabilities privately, as described
+there. Two rules have no exceptions: no route serves an original file,
+and no template contains inline script or style.
+
 ## Constraints to keep in mind
 
 Fotokoha targets shared webspace without SSH. Nothing may require a

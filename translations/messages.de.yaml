@@ -24,6 +24,7 @@ login:
     email: E-Mail-Adresse
     password: Passwort
     submit: Anmelden
+    forgot: Passwort vergessen?
 
 dashboard:
     title: Veranstaltungen
@@ -72,6 +73,8 @@ event:
         created: Die Veranstaltung ist angelegt.
         saved: Die Änderungen sind gespeichert.
         closed: Die Veranstaltung ist geschlossen. Der Link nimmt keine Uploads mehr an.
+        deleted: Die Veranstaltung wurde gelöscht.
+        uploader_removed: Die Angaben zu dieser Person wurden gelöscht.
     new:
         title: Veranstaltung anlegen
         submit: Anlegen
@@ -93,6 +96,18 @@ event:
         close: Veranstaltung schließen
         close_confirm: Veranstaltung wirklich schließen? Der Link nimmt dann keine Uploads mehr an. Das lässt sich nicht rückgängig machen.
         back: Zur Übersicht
+    uploaders:
+        heading: Wer hochgeladen hat
+        empty: Noch hat niemand etwas hochgeladen.
+        since: 'seit %since%'
+        remove: Angaben löschen
+        remove_confirm: 'Name, Zustimmung und Dateiliste von %name% wirklich löschen? Das lässt sich nicht rückgängig machen.'
+        remove_hint: 'Löschen lassen sich die Angaben zu einer Person, sobald keine ihrer Dateien mehr im Ablageordner liegt. Gelöscht werden Name, Zustimmung, Dateiliste und Vorschaubilder. Was du per FTP abgeholt hast, bleibt bei dir; die README.md darin ist dann der einzige Nachweis der Zustimmung.'
+    delete:
+        heading: Veranstaltung löschen
+        intro: 'Löscht die Veranstaltung mit allen Angaben zu den Uploadern: Namen, Zustimmungen, Dateilisten und Vorschaubilder. Im Ablageordner wird nichts gelöscht. Das lässt sich nicht rückgängig machen.'
+        submit: Veranstaltung löschen
+        confirm: '„%title%“ wirklich mit allen Angaben löschen?'
 
 account:
     field:
@@ -214,6 +229,25 @@ error:
     weak_password: Das Passwort ist zu kurz.
     consent_required: Ohne Zustimmung zur Rechteerklärung kannst du nichts hochladen.
     event_closed: Eine geschlossene Veranstaltung lässt sich nicht mehr ändern.
+    event_still_open: Solange der Link noch Uploads annimmt, lässt sich die Veranstaltung nicht löschen. Schließe sie zuerst.
+    files_waiting: Im Ablageordner liegen noch Dateien dazu. Hole sie zuerst per FTP ab oder lösche sie dort.
+
+reset:
+    back: Zur Anmeldung
+    forgot:
+        title: Passwort vergessen
+        intro: Gib die E-Mail-Adresse deines Kontos an. Du bekommst einen Link, mit dem du ein neues Passwort festlegen kannst. Er gilt eine Stunde.
+        submit: Link senden
+        unavailable: Diese Installation versendet keine E-Mails oder kennt ihre eigene Adresse nicht (APP_URL). Bitte ein anderes Mitglied mit Admin-Konto, dein Konto zu entfernen und neu anzulegen, oder sieh in der Dokumentation unter „Zugang verloren“ nach.
+    new:
+        title: Neues Passwort festlegen
+    expired:
+        title: Dieser Link gilt nicht mehr
+        text: Ein Link zum Zurücksetzen gilt eine Stunde und nur einmal. Fordere einfach einen neuen an.
+        again: Neuen Link anfordern
+    flash:
+        requested: Wenn es zu dieser Adresse ein Konto gibt, ist jetzt eine E-Mail mit einem Link unterwegs. Sieh auch im Spam-Ordner nach.
+        done: Das neue Passwort ist gespeichert. Du kannst dich jetzt anmelden.
 
 error_page:
     home: Zur Startseite
@@ -251,6 +285,12 @@ mail:
         not_accepting: Der Link nimmt keine Uploads mehr an.
         admin_link: 'Zur Verwaltung:'
         footer: Diese Zusammenfassung kommt abends an Tagen mit neuen Uploads. In der Verwaltung lässt sie sich unter „Konten“ ausschalten.
+    reset:
+        subject: Fotokoha – neues Passwort festlegen
+        greeting: Hallo,
+        intro: 'für dein Admin-Konto bei Fotokoha wurde ein neues Passwort angefordert. Mit diesem Link legst du es fest:'
+        valid_until: 'Der Link gilt bis %until% Uhr und nur einmal.'
+        ignore: Wenn du das nicht warst, brauchst du nichts zu tun. Dein Passwort bleibt, wie es ist.
 
 requirement:
     state:
@@ -306,6 +346,8 @@ install:
         db_password: Passwort
         storage_dir: Ablageordner
         storage_dir_help: Hier landen die hochgeladenen Fotos und Videos, die du per FTP abholst. Der Ordner muss außerhalb des öffentlich erreichbaren Ordners public/ liegen.
+        locale: Sprache des Vereins
+        locale_help: Für die README-Dateien in der Ablage, die tägliche Zusammenfassung und Fantasienamen. Die Seiten selbst richten sich nach dem Browser der Besucher.
         timezone: Zeitzone
         timezone_help: Für Zeitangaben und die Uhrzeit der täglichen Zusammenfassung.
         mail_transport: Versand der täglichen Zusammenfassung
@@ -368,3 +410,9 @@ system:
         version_dev: Entwicklungsstand
         free_space: Freier Speicher in der Ablage
         free_space_unknown: unbekannt
+    log:
+        heading: Fehlerprotokoll
+        empty: Es ist kein Fehler aufgezeichnet.
+        intro: 'Der letzte Eintrag|Die letzten %count% Einträge, der neueste zuerst'
+        file: 'Das vollständige Protokoll liegt im Programmordner unter %file%. Füge die Einträge bei, wenn du einen Fehler meldest; sie können Pfade deines Webspace enthalten.'
+

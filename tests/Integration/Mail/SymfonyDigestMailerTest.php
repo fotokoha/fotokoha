@@ -10,17 +10,56 @@ use Fotokoha\Application\Port\EventDigest;
 use Fotokoha\Domain\Admin\EmailAddress;
 use Fotokoha\Domain\Shared\ByteSize;
 use Fotokoha\Infrastructure\Mail\SymfonyDigestMailer;
+use Fotokoha\Tests\Support\OverridesEnv;
 use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Translation\LocaleSwitcher;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 
 final class SymfonyDigestMailerTest extends KernelTestCase
 {
+    use OverridesEnv;
+
+    public function testTheMailIsInTheClubsLanguageWhoeverTriggersIt(): void
+    {
+        self::bootKernel();
+        // An English visitor's request happens to be the first after 22:00.
+        self::getContainer()->get(LocaleSwitcher::class)->setLocale('en');
+
+        self::getContainer()->get(DigestMailer::class)->send(EmailAddress::fromString('vorstand@verein.example'), self::digest());
+
+        $mail = self::getMailerMessage();
+        self::assertNotNull($mail);
+        self::assertEmailHeaderSame($mail, 'Subject', 'Fotokoha – 14 neue Dateien');
+        self::assertEmailTextBodyContains($mail, 'Belegter Speicher');
+        self::assertSame('en', self::getContainer()->get(LocaleSwitcher::class)->getLocale(), 'The visitor keeps their language.');
+    }
+
+    public function testAnEnglishClubGetsAnEnglishMailWithLinksToItsOwnAddress(): void
+    {
+        $this->setEnv('APP_LOCALE', 'en');
+        // Whatever host the triggering request names, the link does not follow it.
+        $this->setEnv('APP_URL', 'https://photos.club.example/');
+        self::bootKernel();
+
+        self::getContainer()->get(DigestMailer::class)->send(EmailAddress::fromString('board@club.example'), self::digest());
+
+        $mail = self::getMailerMessage();
+        self::assertNotNull($mail);
+        self::assertEmailHeaderSame($mail, 'Subject', 'Fotokoha – 14 new files');
+        // Without the "PM": the space before it differs between ICU versions.
+        self::assertEmailTextBodyContains($mail, 'between Dec 5, 2026, 10:00');
+        self::assertEmailTextBodyContains($mail, 'new photos and videos have arrived.');
+        self::assertEmailTextBodyContains($mail, '- Link valid until Dec 23, 2026, 11:59');
+        self::assertEmailTextBodyContains($mail, '(17 days left)');
+        self::assertEmailTextBodyContains($mail, "To the administration:\nhttps://photos.club.example/admin\n");
+    }
+
     public function testTheDigestIsAPlainTextMailInTheClubsTimeZone(): void
     {
         self::bootKernel();
@@ -101,7 +140,10 @@ final class SymfonyDigestMailerTest extends KernelTestCase
             $container->get(TranslatorInterface::class),
             $container->get(UrlGeneratorInterface::class),
             new NullLogger(),
+            $container->get(LocaleSwitcher::class),
             'fotokoha@localhost',
+            'de',
+            '',
         );
 
         $mailer->send(EmailAddress::fromString('vorstand@verein.example'), self::digest());

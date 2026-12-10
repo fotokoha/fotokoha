@@ -8,7 +8,20 @@ everything by FTP from an `event/uploader/` folder structure.
 Fotokoha runs on plain PHP webspace without SSH and is released under the
 MIT license.
 
-> **Status:** in development, no stable release yet. Everything from installing on webspace to collecting the files works; the English interface, the documentation and tests on real hosters are still to come.
+> **Status:** release candidate for version 1.0. The software is complete; the tests on real webspace with real phones ([checklist](docs/release-checklist.md)) are still to be done, and no release has been published yet.
+
+## Documentation
+
+| | |
+| --- | --- |
+| [Installation](docs/installation.md) | Requirements, step by step on All-Inkl and Hetzner, settings, updating, troubleshooting |
+| [Running Fotokoha](docs/operation.md) | Events, collecting by FTP, README and XMP files, digest, accounts |
+| [Privacy](docs/privacy-notice.md) | What is stored, and a notice for clubs to adapt (English and German) |
+| [Security](SECURITY.md) | Reporting a vulnerability, protection model, known limits |
+| [Architecture](docs/architecture.md) | Layers, ports, the way of a file, decisions |
+| [Writing an adapter](docs/adapters.md) | Storage, inspection, previews and the other ports |
+| [Contributing](CONTRIBUTING.md) | Setup, checks, code rules |
+| [Changelog](CHANGELOG.md) | What changed in which version |
 
 ## About the name
 
@@ -45,11 +58,13 @@ eingeladen, ein Issue zu eröffnen.
 
 ## Requirements
 
-- PHP 8.2 or newer with PDO-MySQL, GD, fileinfo, mbstring and intl
-- MySQL or MariaDB
-- HTTPS
+- PHP 8.2 or newer with PDO-MySQL, GD, fileinfo, mbstring and intl, and
+  with Argon2id (sodium) for passwords
+- MySQL 8 or MariaDB
+- Apache with `.htaccess`, and HTTPS
 
-Imagick and a cron job are optional and unlock extra features.
+Imagick and a cron job are optional and unlock extra features. The
+installer checks all of this.
 
 ## Installation
 
@@ -63,14 +78,16 @@ No console is needed, only FTP and a browser.
    at its subfolder `public/`. Nothing outside `public/` is meant to be
    reachable from the web.
 4. Open the site. The installer checks the server, asks for the database
-   access, the storage folder, how mail is sent and the first admin
-   account, creates the tables and then removes itself.
+   access, the storage folder, the club's language and time zone, how
+   mail is sent and the first admin account, creates the tables and then removes itself.
 5. Optional: enter the cron address shown under "System" in the admin area
    as an hourly cron job at your hoster. Without it, the daily digest and
    the cleanup run on the first page request after 22:00.
 
 The settings are kept in the file `.env.local` in the program folder and
-can be changed there.
+can be changed there. [docs/installation.md](docs/installation.md) has the
+details for All-Inkl and Hetzner, every setting and a troubleshooting
+table.
 
 ### Updating
 

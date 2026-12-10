@@ -7,6 +7,13 @@ framework:
         cookie_httponly: true
         cookie_samesite: lax
 
+    # A page that does not exist, a refused request or a visitor who is too
+    # fast is not an error of the application. Without this, every such
+    # answer would be logged as one and bury the entries that matter.
+    exceptions:
+        Symfony\Component\HttpKernel\Exception\HttpException:
+            log_level: notice
+
 when@test:
     framework:
         test: true

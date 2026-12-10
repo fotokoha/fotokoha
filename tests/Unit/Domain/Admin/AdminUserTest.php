@@ -12,6 +12,8 @@ use PHPUnit\Framework\TestCase;
 
 final class AdminUserTest extends TestCase
 {
+    private const TOKEN = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+
     public function testIsRegisteredWithItsSettings(): void
     {
         $admin = self::admin();
@@ -20,6 +22,42 @@ final class AdminUserTest extends TestCase
         self::assertSame('vorstand@verein.example', $admin->email()->value);
         self::assertSame('$argon2id$stored-hash', $admin->passwordHash());
         self::assertTrue($admin->receivesDigest());
+    }
+
+    public function testAResetTokenWorksForOneHour(): void
+    {
+        $admin = self::admin();
+        $now = new \DateTimeImmutable('2026-12-06 09:00:00');
+
+        self::assertFalse($admin->acceptsResetToken(self::TOKEN, $now), 'Nothing was requested yet.');
+
+        $admin->allowPasswordReset(self::TOKEN, $now);
+
+        self::assertTrue($admin->acceptsResetToken(self::TOKEN, $now->modify('+59 minutes')));
+        self::assertFalse($admin->acceptsResetToken(self::TOKEN, $now->modify('+60 minutes')));
+        self::assertFalse($admin->acceptsResetToken(str_repeat('b', 43), $now));
+        self::assertEquals($now->modify('+1 hour'), $admin->resetExpiresAt());
+    }
+
+    public function testANewPasswordOrANewRequestEndsAPendingReset(): void
+    {
+        $admin = self::admin();
+        $now = new \DateTimeImmutable('2026-12-06 09:00:00');
+
+        $admin->allowPasswordReset(self::TOKEN, $now);
+        $admin->allowPasswordReset(str_repeat('b', 43), $now);
+        self::assertFalse($admin->acceptsResetToken(self::TOKEN, $now), 'Only the latest link works.');
+
+        $admin->changePasswordHash('$argon2id$new-hash');
+        self::assertFalse($admin->acceptsResetToken(str_repeat('b', 43), $now), 'The link works once.');
+        self::assertNull($admin->resetExpiresAt());
+    }
+
+    public function testAResetTokenMustBeLong(): void
+    {
+        $this->expectException(InvalidValue::class);
+
+        self::admin()->allowPasswordReset('short', new \DateTimeImmutable());
     }
 
     public function testCanSwitchTheDigestOffAndOn(): void

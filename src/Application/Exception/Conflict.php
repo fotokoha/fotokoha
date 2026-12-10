@@ -21,6 +21,16 @@ final class Conflict extends ApplicationError
         return new self('The last admin cannot be removed.');
     }
 
+    public static function eventStillOpen(): self
+    {
+        return new self('An event that still accepts uploads cannot be deleted.');
+    }
+
+    public static function filesWaiting(): self
+    {
+        return new self('Files of this record are still waiting in the storage target.');
+    }
+
     public static function offsetMismatch(int $expected): self
     {
         return new self(\sprintf('The upload continues at byte %d.', $expected));

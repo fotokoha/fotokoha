@@ -49,6 +49,11 @@ final class InMemoryEventRepository implements EventRepository
         return null;
     }
 
+    public function remove(Event $event): void
+    {
+        unset($this->events[$event->id()->value]);
+    }
+
     public function all(): array
     {
         return array_values($this->events);

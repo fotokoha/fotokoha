@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Fotokoha\Infrastructure\System;
 
 use Fotokoha\Application\UseCase\Maintenance\RunDueTasksHandler;
+use Fotokoha\Infrastructure\Install\StaleCaches;
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\Cache\PruneableInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -20,6 +21,7 @@ final readonly class DueTasksRunner
         private RunDueTasksHandler $runDueTasks,
         #[Autowire(service: 'cache.rate_limiter')]
         private CacheItemPoolInterface $limiterStates,
+        private StaleCaches $staleCaches,
     ) {
     }
 
@@ -35,6 +37,8 @@ final readonly class DueTasksRunner
         if ($this->limiterStates instanceof PruneableInterface) {
             $this->limiterStates->prune();
         }
+
+        $this->staleCaches->remove();
 
         ($this->runDueTasks)();
     }

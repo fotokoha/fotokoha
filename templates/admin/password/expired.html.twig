@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'reset.expired.title'|trans }}{% endblock %}
+{% block main_class %}site-main--narrow{% endblock %}
+
+{% block body %}
+    <h1>{{ 'reset.expired.title'|trans }}</h1>
+    <p>{{ 'reset.expired.text'|trans }}</p>
+    <div class="actions">
+        <a class="button" href="{{ path('admin_password_forgot') }}">{{ 'reset.expired.again'|trans }}</a>
+        <a class="button button--secondary" href="{{ path('admin_login') }}">{{ 'reset.back'|trans }}</a>
+    </div>
+{% endblock %}

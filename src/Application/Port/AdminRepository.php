@@ -16,6 +16,11 @@ interface AdminRepository
 
     public function ofEmail(EmailAddress $email): ?AdminUser;
 
+    /**
+     * @param string $hash as returned by AdminUser::hashOfResetToken()
+     */
+    public function ofResetTokenHash(string $hash): ?AdminUser;
+
     public function remove(AdminUser $admin): void;
 
     /**

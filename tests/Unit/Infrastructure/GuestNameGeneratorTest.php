@@ -10,6 +10,15 @@ use PHPUnit\Framework\TestCase;
 
 final class GuestNameGeneratorTest extends TestCase
 {
+    public function testAnEnglishClubGetsEnglishNames(): void
+    {
+        $generator = new GuestNameGenerator('en');
+
+        for ($i = 0; $i < 200; ++$i) {
+            self::assertMatchesRegularExpression('/^guest-[a-z]+-[a-z]+\z/', $generator->oneOffName()->value);
+        }
+    }
+
     public function testNamesReadLikeGuestNamesAndSurviveAsFolderNames(): void
     {
         $generator = new GuestNameGenerator();

@@ -24,6 +24,7 @@ final readonly class FilesystemManifestWriter implements ManifestWriter
         private string $storageDir,
         private string $timezone,
         private TranslatorInterface $translator,
+        private string $clubLocale = 'de',
     ) {
     }
 
@@ -149,7 +150,8 @@ final readonly class FilesystemManifestWriter implements ManifestWriter
      */
     private function text(string $key, array $parameters = []): string
     {
-        return $this->translator->trans($key, $parameters);
+        // In the club's language, whatever the uploader's browser prefers.
+        return $this->translator->trans($key, $parameters, null, $this->clubLocale);
     }
 
     private function moment(\DateTimeImmutable $moment): string

@@ -32,6 +32,13 @@ final class InMemoryUploadedFileRepository implements UploadedFileRepository
         return $this->files[$id->value] ?? null;
     }
 
+    public function removeOfSession(UploaderSessionId $sessionId): void
+    {
+        foreach ($this->ofSession($sessionId) as $file) {
+            unset($this->files[$file->id()->value]);
+        }
+    }
+
     public function ofSession(UploaderSessionId $sessionId): array
     {
         return array_values(array_filter(

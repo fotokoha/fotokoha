@@ -13,6 +13,10 @@ use Fotokoha\Application\UseCase\Admin\RegisterAdmin;
 use Fotokoha\Application\UseCase\Admin\RegisterAdminHandler;
 use Fotokoha\Application\UseCase\Admin\RemoveAdmin;
 use Fotokoha\Application\UseCase\Admin\RemoveAdminHandler;
+use Fotokoha\Application\UseCase\Admin\RequestPasswordReset;
+use Fotokoha\Application\UseCase\Admin\RequestPasswordResetHandler;
+use Fotokoha\Application\UseCase\Admin\ResetPassword;
+use Fotokoha\Application\UseCase\Admin\ResetPasswordHandler;
 use Fotokoha\Application\UseCase\Admin\SetDigestSubscription;
 use Fotokoha\Application\UseCase\Admin\SetDigestSubscriptionHandler;
 use Fotokoha\Domain\Admin\AdminUserId;
@@ -126,6 +130,93 @@ final class AdminUseCasesTest extends ApplicationTestCase
         $this->expectExceptionObject(NotFound::admin());
 
         (new RemoveAdminHandler($this->admins))(new RemoveAdmin(self::UNKNOWN_ID));
+    }
+
+    public function testAForgottenPasswordIsReplacedThroughTheLinkFromTheMail(): void
+    {
+        $id = $this->register('vorstand@verein.example');
+
+        $this->requestReset('Vorstand@Verein.example');
+
+        $mail = $this->resetMailer->sent()[0];
+        self::assertSame('vorstand@verein.example', $mail['recipient']);
+        self::assertEquals($this->clock->now()->modify('+1 hour'), $mail['expiresAt']);
+        self::assertTrue($this->resetHandler()->accepts($mail['token']));
+
+        $this->resetHandler()(new ResetPassword($mail['token'], 'a brand new password'));
+
+        self::assertSame('hashed:a brand new password', $this->admins->ofId($id)?->passwordHash());
+        self::assertFalse($this->resetHandler()->accepts($mail['token']), 'The link works once.');
+    }
+
+    public function testAnUnknownOrMalformedAddressGetsNoMailAndNoError(): void
+    {
+        $this->register('vorstand@verein.example');
+
+        $this->requestReset('fremd@verein.example');
+        $this->requestReset('not-an-address');
+
+        self::assertSame([], $this->resetMailer->sent());
+    }
+
+    public function testAResetLinkExpiresAfterAnHour(): void
+    {
+        $this->register('vorstand@verein.example');
+        $this->requestReset('vorstand@verein.example');
+        $token = $this->resetMailer->sent()[0]['token'];
+
+        $this->clock->advance('PT1H');
+
+        self::assertFalse($this->resetHandler()->accepts($token));
+        $this->expectExceptionObject(NotFound::admin());
+
+        $this->resetHandler()(new ResetPassword($token, 'a brand new password'));
+    }
+
+    public function testOnlyTheLatestResetLinkWorks(): void
+    {
+        $this->register('vorstand@verein.example');
+        $this->requestReset('vorstand@verein.example');
+        $this->requestReset('vorstand@verein.example');
+        [$first, $second] = $this->resetMailer->sent();
+
+        self::assertFalse($this->resetHandler()->accepts($first['token']));
+        self::assertTrue($this->resetHandler()->accepts($second['token']));
+    }
+
+    public function testAnInventedResetTokenIsRefused(): void
+    {
+        $this->register('vorstand@verein.example');
+
+        self::assertFalse($this->resetHandler()->accepts(str_repeat('x', 43)));
+        self::assertFalse($this->resetHandler()->accepts('short'));
+    }
+
+    public function testAResetPasswordMustBeStrongEnoughAndKeepsTheLinkUsable(): void
+    {
+        $this->register('vorstand@verein.example');
+        $this->requestReset('vorstand@verein.example');
+        $token = $this->resetMailer->sent()[0]['token'];
+
+        try {
+            $this->resetHandler()(new ResetPassword($token, 'short'));
+            self::fail('A short password was accepted.');
+        } catch (WeakPassword) {
+        }
+
+        self::assertTrue($this->resetHandler()->accepts($token));
+    }
+
+    private function requestReset(string $email): void
+    {
+        (new RequestPasswordResetHandler($this->admins, $this->tokens, $this->resetMailer, $this->clock))(
+            new RequestPasswordReset($email),
+        );
+    }
+
+    private function resetHandler(): ResetPasswordHandler
+    {
+        return new ResetPasswordHandler($this->admins, $this->hasher, $this->clock);
     }
 
     private function register(string $email, string $password = 'correct horse battery'): AdminUserId

@@ -37,6 +37,7 @@ use Fotokoha\Tests\Double\PrefixPasswordHasher;
 use Fotokoha\Tests\Double\RecordingDigestMailer;
 use Fotokoha\Tests\Double\RecordingManifestWriter;
 use Fotokoha\Tests\Double\RecordingMutex;
+use Fotokoha\Tests\Double\RecordingPasswordResetMailer;
 use Fotokoha\Tests\Double\SequentialIdGenerator;
 use PHPUnit\Framework\TestCase;
 
@@ -67,6 +68,7 @@ abstract class ApplicationTestCase extends TestCase
     protected InMemoryThumbnailGenerator $thumbnails;
     protected RecordingManifestWriter $manifest;
     protected RecordingDigestMailer $mailer;
+    protected RecordingPasswordResetMailer $resetMailer;
     protected UploaderAccess $access;
     protected CollectionDetector $collectionDetector;
     protected PendingUploadFinder $pendingUploadFinder;
@@ -91,6 +93,7 @@ abstract class ApplicationTestCase extends TestCase
         $this->thumbnails = new InMemoryThumbnailGenerator();
         $this->manifest = new RecordingManifestWriter();
         $this->mailer = new RecordingDigestMailer();
+        $this->resetMailer = new RecordingPasswordResetMailer();
         $this->access = new UploaderAccess($this->sessions, $this->events, $this->clock);
         $this->collectionDetector = new CollectionDetector($this->storage, $this->files, $this->thumbnails, $this->clock);
         $this->pendingUploadFinder = new PendingUploadFinder($this->pendingUploads);

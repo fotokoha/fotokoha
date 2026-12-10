@@ -10,5 +10,7 @@
         <field name="email" type="email_address"/>
         <field name="passwordHash" length="255"/>
         <field name="receivesDigest" type="boolean"/>
+        <field name="resetTokenHash" length="64" nullable="true"><options><option name="charset">ascii</option><option name="collation">ascii_bin</option></options></field>
+        <field name="resetExpiresAt" type="utc_datetime_immutable" nullable="true"/>
     </entity>
 </doctrine-mapping>

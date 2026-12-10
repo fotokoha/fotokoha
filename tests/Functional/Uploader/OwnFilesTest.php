@@ -36,7 +36,7 @@ final class OwnFilesTest extends WebTestCase
         TemporaryFolder::fresh('chunks');
         TemporaryFolder::fresh('thumbnails');
 
-        $this->client = static::createClient();
+        $this->client = static::createClient(server: ['HTTP_ACCEPT_LANGUAGE' => 'de']);
         self::resetDatabaseAndLimiters();
 
         self::getContainer()->get(CreateEventHandler::class)(new CreateEvent(

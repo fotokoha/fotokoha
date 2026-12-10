@@ -1,0 +1,418 @@
+layout:
+    skip_to_content: Skip to content
+    footer: Fotokoha – collecting the photos and videos of an event.
+    nav:
+        label: Administration
+        events: Events
+        accounts: Accounts
+        system: System
+        logout: Log out
+
+action:
+    save: Save
+    cancel: Cancel
+
+home:
+    title: Upload photos and videos
+    heading: Upload photos and videos
+    intro: This is where a club collects the photos and videos of an event.
+    link_hint: To upload, you need the link you got from the club. Please open it directly.
+    admin_login: To the administration
+
+login:
+    title: Log in
+    email: Email address
+    password: Password
+    submit: Log in
+    forgot: Forgot your password?
+
+dashboard:
+    title: Events
+    new_event: Create event
+    empty: There is no event yet. Create the first one to get an upload link.
+
+event:
+    status:
+        open: Upload open
+        closed: Closed
+        expired: Expired
+    fact:
+        date: Date
+        valid_until: Link valid until
+        uploaders: Uploaders
+        files: Files
+        files_waiting: '%count% to collect|%count% to collect'
+        files_collected: '%count% collected'
+        storage: Storage
+        storage_of: '%used% of %limit%'
+    field:
+        title: Title
+        date: Date of the event
+        folder: Target folder
+        folder_help: 'Folder on the webspace from which you collect the files by FTP. Allowed are lower-case letters, digits, dot, dash and underscore. Leave empty to build it from date and title.'
+        valid_until: Link valid until
+        valid_until_help: 'At most %days% days from today.'
+        valid_until_extend_help: 'The link can be extended, at most until %latest%. It cannot be shortened; close the event instead.'
+        total_limit: Storage space for this event (GB)
+        total_limit_help: Once this amount is reached, no more files are accepted.
+        rights_text: Rights declaration
+        rights_text_help: Everyone has to agree to this text before uploading. Please adapt it to your club.
+        rights_text_edit_help: A change only applies to new uploaders. Whoever has agreed already stays with the text they agreed to.
+    default_rights_text: |-
+        I took the uploaded photos and videos myself or am entitled to dispose of them.
+
+        I grant the club the non-exclusive right, unlimited in time and place, to use the recordings for the work of the club, in particular on its website, in social media, in the press and in printed matter of the club. The recordings may be edited and cropped for this purpose.
+
+        As far as recognisable persons are shown, I am not aware of any objection by these persons to a publication.
+    error:
+        folder_required: No folder name can be built from the title. Please enter a target folder.
+        valid_until_past: The moment must lie in the future.
+        valid_until_too_long: 'The link may be valid for %days% days at most.'
+        valid_until_shorter: The validity can only be extended. To end it early, close the event.
+    flash:
+        created: The event has been created.
+        saved: The changes have been saved.
+        closed: The event is closed. The link no longer accepts uploads.
+        deleted: The event has been deleted.
+        uploader_removed: The record of this person has been deleted.
+    new:
+        title: Create event
+        submit: Create
+    edit:
+        title: 'Edit “%title%”'
+    show:
+        facts: Overview
+        share_heading: Pass on the link
+        share_intro: 'You can copy this text and send it to the club''s group chat, for example:'
+        share_text: 'Upload photos and videos of “%title%”: %link% – valid until %until%'
+        copy: Copy text
+        copied: Copied
+        closed_notice: This event is closed. The link no longer accepts uploads.
+        expired_notice: The link has expired. You can extend it under “Edit” as long as the maximum duration has not been reached.
+        collect_heading: Collect the files
+        collect_intro: 'The files are in the storage folder on the webspace, in a subfolder per person:'
+        collect_hint: Move them to your computer by FTP. What is no longer in the folder counts as collected.
+        edit: Edit
+        close: Close event
+        close_confirm: Really close the event? The link will then accept no more uploads. This cannot be undone.
+        back: Back to the overview
+    uploaders:
+        heading: Who uploaded
+        empty: Nobody has uploaded anything yet.
+        since: 'since %since%'
+        remove: Delete record
+        remove_confirm: 'Really delete the name, consent and file list of %name%? This cannot be undone.'
+        remove_hint: 'The record of a person can be deleted once none of their files is left in the storage folder. Name, consent, file list and previews are deleted. What you collected by FTP stays with you; the README.md in it is then the only proof of consent.'
+    delete:
+        heading: Delete event
+        intro: 'Deletes the event with everything recorded about its uploaders: names, consents, file lists and previews. Nothing is deleted in the storage folder. This cannot be undone.'
+        submit: Delete event
+        confirm: 'Really delete “%title%” with all its records?'
+
+account:
+    field:
+        email: Email address
+        password: Password
+        password_help: 'At least %count% characters.'
+        receives_digest: Receives the daily digest by email
+        current_password: Current password
+        new_password: New password
+        repeat_password: Repeat new password
+    flash:
+        created: The account has been created.
+        saved: The change has been saved.
+        removed: The account has been removed.
+        password_changed: The password has been changed. Please log in again.
+    list:
+        title: Accounts
+        new: Create account
+        you: This is you
+        digest_on: receives the daily digest
+        digest_off: no daily digest
+        digest_enable: Switch digest on
+        digest_disable: Switch digest off
+        for: 'for %email%'
+        change_password: Change password
+        remove: Remove
+        remove_confirm: 'Really remove the account %email%?'
+    new:
+        title: Create account
+        submit: Create
+    password:
+        title: Change password
+        intro: After the change you are logged out and log in with the new password.
+
+entry:
+    fact:
+        date: Event on
+        valid_until: Uploading possible until
+        valid_until_value: '%until%'
+    field:
+        name: Your name (optional)
+        name_help: Without a name you get a made-up one, made of a colour or mood and an animal.
+        consent: I agree to the rights declaration.
+        attribution: I would like to be named when something is published.
+    start:
+        intro: Here you can give your photos and videos of the event to the club. Only you see what you have uploaded.
+        in_app_browser: 'You seem to have opened the link directly in an app. Your session can get lost there. Better open the link in your normal browser (menu ⋮ or the share symbol, then “Open in browser”).'
+        replaces_session: 'You are starting anew. What you uploaded as “%name%” stays with the club, but you will no longer see it here.'
+        rights_heading: Rights declaration
+        submit: Continue to upload
+        cookie_hint: So that you can continue later, your browser remembers this session in a cookie until the link expires.
+    resume:
+        heading: 'Welcome back, %name%'
+        text: This browser has already uploaded something for this event or started to.
+        continue: Continue
+        start_anew: Start anew
+        start_anew_hint: If you start anew, your previous files stay with the club, but you will no longer see them here.
+    closed:
+        closed: No more photos and videos are accepted for this event.
+        expired: This link has expired. No more photos and videos are accepted.
+        text: If you would still like to contribute something, please contact the club directly.
+    session:
+        heading: 'You are uploading as “%name%”'
+        attribution_yes: You would like to be named with this name when something is published.
+        attribution_no: You would not like to be named when something is published.
+        consent_given: 'Agreed to the rights declaration on %at%.'
+        start_anew: Start anew with another name
+
+upload:
+    heading: Upload photos and videos
+    intro: 'Choose photos and videos from your gallery. Uploading starts at once and continues by itself after an interruption. A file may be up to %limit% in size.'
+    note: 'Photos and videos, up to %limit% per file'
+    no_javascript: To upload, JavaScript must be switched on in your browser.
+    files:
+        heading: '%count% file arrived|%count% files arrived'
+        empty: Nothing yet. As soon as a file has been uploaded completely, it appears here.
+        hint: Here you only see what is still waiting to be collected by the club. Files the club has already collected no longer appear.
+        delete: Delete
+        delete_confirm: 'Really delete “%name%”? The file will be removed at the club.'
+        deleted: The file has been deleted.
+    error:
+        generic: The upload did not work. Please try again.
+        invalid: This file cannot be uploaded.
+        limit_file: 'This file is too large. At most %limit% per file are allowed.'
+        limit_session: You have reached the maximum amount one person can upload.
+        limit_event: The storage space for this event is full. Please let the club know.
+        storage_full: There is not enough space left on the server. Please let the club know.
+        rejected: 'This file is not a photo or video in an allowed format (JPEG, PNG, HEIC, WebP, GIF, MP4, MOV).'
+        closed: No more files are accepted for this event.
+        no_session: Your session was not found. Please open the link again.
+        rate_limited: Those were a great many files at once. Please wait a few minutes and then upload the rest.
+
+manifest:
+    note: Fotokoha rewrites this file after every change. The originals beside it are unchanged; the SHA-256 proves which file was handed over under this declaration.
+    event: Event
+    uploader: Uploaded by
+    attribution: Wishes to be named
+    'yes': 'yes'
+    'no': 'no'
+    consent_given: Agreed to the rights declaration on
+    declaration: 'Rights declaration (version %version%)'
+    files: 'Files (%count%)'
+    no_files: There is currently no file in this folder.
+    rights_notice: '%name% – use according to the rights declaration (version %version%) for the event “%event%”, agreed to on %at%.'
+    column:
+        file: File
+        original_name: Original name
+        bytes: Bytes
+        type: Type
+        uploaded_at: Uploaded
+        sha256: SHA-256
+
+error:
+    generic: That did not work. Please try again.
+    invalid_input: An entry is invalid. Please check the fields.
+    folder_in_use: Another event already uses this target folder.
+    email_in_use: There is already an account for this email address.
+    last_admin: The last account cannot be removed.
+    weak_password: The password is too short.
+    consent_required: Without agreeing to the rights declaration you cannot upload anything.
+    event_closed: A closed event can no longer be changed.
+    event_still_open: As long as the link still accepts uploads, the event cannot be deleted. Close it first.
+    files_waiting: There are still files for this in the storage folder. Collect them by FTP first, or delete them there.
+
+reset:
+    back: Back to login
+    forgot:
+        title: Forgot password
+        intro: Enter the email address of your account. You will get a link that lets you set a new password. It is valid for one hour.
+        submit: Send link
+        unavailable: This installation sends no emails or does not know its own address (APP_URL). Please ask another member with an admin account to remove your account and create it again, or see “Lost access” in the documentation.
+    new:
+        title: Set a new password
+    expired:
+        title: This link is no longer valid
+        text: A reset link is valid for one hour and works once. Simply request a new one.
+        again: Request a new link
+    flash:
+        requested: If there is an account for this address, an email with a link is on its way now. Check the spam folder too.
+        done: The new password has been saved. You can log in now.
+
+error_page:
+    home: To the start page
+    '404':
+        title: Page not found
+        heading: There is no photo here
+        text: This address does not exist or no longer exists. If you would like to upload something, please open the link you got from the club.
+    '403':
+        title: No access
+        heading: No access
+        text: This action is not allowed, or the page was open for too long. Please reload the previous page and try again.
+    '429':
+        title: Too many requests
+        heading: One moment, please
+        text: A great many requests came from your connection in a short time. Please wait a few minutes and then open the link again.
+    '503':
+        title: Back in a moment
+        heading: Back in a moment
+        text: Fotokoha is being updated. Please try again in a few minutes. What you have already uploaded is kept.
+    generic:
+        title: Error
+        heading: Something went wrong
+        text: Please try again in a few minutes.
+
+mail:
+    digest:
+        subject: 'Fotokoha – %count% new file|Fotokoha – %count% new files'
+        greeting: Hello,
+        intro: 'between %from% and %until% new photos and videos have arrived.'
+        new_uploaders: New uploaders
+        new_files: New files
+        stored: Storage used
+        valid_until: 'Link valid until %until%'
+        days_left: '{0} less than a day left|{1} one day left|]1,Inf[ %count% days left'
+        not_accepting: The link no longer accepts uploads.
+        admin_link: 'To the administration:'
+        footer: This digest comes in the evening on days with new uploads. You can switch it off in the administration under “Accounts”.
+    reset:
+        subject: Fotokoha – set a new password
+        greeting: Hello,
+        intro: 'a new password was requested for your admin account at Fotokoha. Set it with this link:'
+        valid_until: 'The link is valid until %until% and works once.'
+        ignore: If this was not you, there is nothing you need to do. Your password stays as it is.
+
+requirement:
+    state:
+        met: available
+        missing: missing
+        optional: not available
+    php: 'PHP version 8.2 or newer (here: %detail%)'
+    php_missing: Please set a newer PHP version at your hoster.
+    extension: 'PHP extension %detail%'
+    extension_missing: Please switch the extension on at your hoster.
+    password_hashing: Secure password storage (Argon2)
+    password_hashing_missing: For this, PHP needs the sodium extension or Argon2 support.
+    var_writable: 'Folder var/ is writable'
+    var_writable_missing: 'Please give PHP write access to %detail%.'
+    settings_writable: Settings can be saved
+    settings_writable_missing: 'Please give PHP write access to %detail%, so that the file .env.local can be created there.'
+    https: Encrypted connection (HTTPS)
+    https_missing: Without HTTPS, sessions can be read by others. Please set up a certificate at your hoster before you pass on links.
+    imagick: Imagick for previews
+    imagick_missing: Previews are then made with GD; that is enough for JPEG, PNG, WebP and GIF.
+    heic: Previews for HEIC photos from the iPhone
+    heic_missing: HEIC photos are accepted and stored all the same; the preview shows a placeholder.
+
+install:
+    title: Installation
+    start:
+        heading: Install Fotokoha
+        intro: Fotokoha is set up in three steps. First a look at what this server offers.
+        requirements: Requirements
+        continue: Continue to the settings
+        blocked: Something Fotokoha needs is still missing. Most hosters offer these settings in their control panel.
+        check_again: Check again
+    settings:
+        heading: Settings
+        intro: 'Fotokoha saves these settings in the file .env.local in the program folder. They can be changed there later.'
+        database: Database
+        database_hint: Create the database beforehand in your hoster's control panel. That is also where you find the access data.
+        storage: Storage
+        mail: Email
+        smtp: Only for sending through an SMTP mailbox
+        submit: Save and continue
+    account:
+        heading: First account
+        intro: The connection to the database works. Now Fotokoha creates the tables and the account you log in to the administration with.
+        submit: Finish the installation
+        back: Back to the settings
+    field:
+        db_host: Server
+        db_host_help: 'Usually “localhost”.'
+        db_port: Port
+        db_name: Name of the database
+        db_user: User
+        db_password: Password
+        storage_dir: Storage folder
+        storage_dir_help: This is where the uploaded photos and videos end up, which you collect by FTP. The folder must lie outside the publicly reachable folder public/.
+        locale: Language of the club
+        locale_help: For the README files in the storage folder, the daily digest and made-up names. The pages themselves follow the browser of each visitor.
+        timezone: Time zone
+        timezone_help: For times shown and the hour of the daily digest.
+        mail_transport: Sending the daily digest
+        mail_transport_help: The mail function of the webspace needs nothing else. An SMTP mailbox is more reliable if mails otherwise end up in spam.
+        mail_from: Sender address
+        mail_from_help: Preferably an address of your own domain.
+        smtp_host: SMTP server
+        smtp_port: Port
+        smtp_user: User
+        smtp_password: Password
+    mail:
+        native: Mail function of the webspace
+        smtp: SMTP mailbox
+        none: Send no mails
+    error:
+        database: 'The connection to the database did not work. Answer of the server: %reason%'
+        tables: 'The tables could not be created. Please check the database settings. Answer of the server: %reason%'
+        storage_public: The storage folder must not lie in the publicly reachable folder public/.
+        storage_create: The folder cannot be created. Please create it by FTP or choose another one.
+        storage_writable: PHP is not allowed to write to this folder. Please change the permissions by FTP.
+    flash:
+        done: Fotokoha is installed. Log in with the account you just created.
+
+update:
+    title: Update
+    heading: Finish the update
+    intro: A new version of Fotokoha has been uploaded. For it to run, the database still has to be adjusted. Uploaded files are not touched.
+    submit: Update the database now
+    failed: Updating the database failed. Details are in the error log of the server.
+    flash:
+        done: The database is up to date.
+
+system:
+    title: System
+    cron:
+        heading: Cron job
+        intro: Enter this address as a cron job at your hoster, preferably hourly. Then the digest comes on time at 22:00, and unfinished uploads are cleaned up regularly. Without a cron job, the first page request after 22:00 does this.
+        url: Address for the cron job
+        copy: Copy address
+        secret: The address contains a secret. Do not pass it on.
+        missing: 'No cron address is set up. Digest and cleanup run on the first page request after 22:00. For a cron job, enter a value for CRON_TOKEN in the file .env.local (32 to 128 letters and digits).'
+    mail:
+        heading: Email
+        transport: Sending
+        transport_none: No sending
+        transport_native: Mail function of the webspace
+        transport_smtp: SMTP mailbox
+        transport_other: Custom setting
+        from: Sender
+        test: Send a test mail to me
+        sent: 'The test mail to %email% has been sent. If it does not arrive, please look in the spam folder.'
+        failed: 'The test mail could not be sent. Answer of the mail server:'
+        none_hint: No mails are sent, so no daily digest either.
+        change_hint: 'You change the sending in the file .env.local in the program folder (MAILER_DSN and MAILER_FROM).'
+        test_subject: Fotokoha – test mail
+        test_body: This mail shows that sending from Fotokoha works.
+    server:
+        heading: Server
+        version: Version of Fotokoha
+        version_dev: Development state
+        free_space: Free space in the storage
+        free_space_unknown: unknown
+    log:
+        heading: Error log
+        empty: No error has been recorded.
+        intro: 'The latest entry|The latest %count% entries, newest first'
+        file: 'The complete log is in the program folder at %file%. Attach the entries when you report a bug; they may contain paths of your webspace.'
+

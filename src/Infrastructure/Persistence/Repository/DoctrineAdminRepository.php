@@ -32,6 +32,11 @@ final readonly class DoctrineAdminRepository implements AdminRepository
         return $this->entityManager->getRepository(AdminUser::class)->findOneBy(['email' => $email]);
     }
 
+    public function ofResetTokenHash(string $hash): ?AdminUser
+    {
+        return $this->entityManager->getRepository(AdminUser::class)->findOneBy(['resetTokenHash' => $hash]);
+    }
+
     public function remove(AdminUser $admin): void
     {
         $this->entityManager->remove($admin);

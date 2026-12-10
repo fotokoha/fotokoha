@@ -5,13 +5,19 @@ declare(strict_types=1);
 namespace Fotokoha\Infrastructure\Http\Controller\Admin;
 
 use Fotokoha\Application\Exception\ApplicationError;
+use Fotokoha\Application\Exception\NotFound;
 use Fotokoha\Application\Port\Clock;
 use Fotokoha\Application\UseCase\Event\CloseEvent;
 use Fotokoha\Application\UseCase\Event\CloseEventHandler;
 use Fotokoha\Application\UseCase\Event\CreateEvent;
 use Fotokoha\Application\UseCase\Event\CreateEventHandler;
+use Fotokoha\Application\UseCase\Event\DeleteEvent;
+use Fotokoha\Application\UseCase\Event\DeleteEventHandler;
 use Fotokoha\Application\UseCase\Event\EventOverview;
 use Fotokoha\Application\UseCase\Event\ListEventOverviewsHandler;
+use Fotokoha\Application\UseCase\Event\ListUploadersHandler;
+use Fotokoha\Application\UseCase\Event\RemoveUploader;
+use Fotokoha\Application\UseCase\Event\RemoveUploaderHandler;
 use Fotokoha\Application\UseCase\Event\ReviseEvent;
 use Fotokoha\Application\UseCase\Event\ReviseEventHandler;
 use Fotokoha\Domain\Event\EventStatus;
@@ -87,13 +93,14 @@ final class EventController extends AbstractController
     }
 
     #[Route('/{id}', name: 'admin_event_show', requirements: ['id' => self::UUID], methods: ['GET'])]
-    public function show(string $id, Request $request): Response
+    public function show(string $id, Request $request, ListUploadersHandler $listUploaders): Response
     {
         $overview = $this->overviewOf($id);
         $event = $overview->event;
 
         return $this->render('admin/event/show.html.twig', [
             'overview' => $overview,
+            'uploaders' => $listUploaders($id),
             'uploadLink' => $request->getSchemeAndHttpHost().$request->getBasePath().'/u/'.$event->linkToken()->value,
             'latestPossibleEnd' => $event->validity()->latestPossibleEnd(),
         ]);
@@ -165,6 +172,47 @@ final class EventController extends AbstractController
             $this->addFlash('success', 'event.flash.closed');
         } catch (ApplicationError) {
             throw $this->createNotFoundException();
+        }
+
+        return $this->redirectToRoute('admin_event_show', ['id' => $id]);
+    }
+
+    #[Route('/{id}/delete', name: 'admin_event_delete', requirements: ['id' => self::UUID], methods: ['POST'])]
+    public function delete(string $id, Request $request, DeleteEventHandler $deleteEvent): Response
+    {
+        if (!$this->isCsrfTokenValid('delete-event', $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+
+        try {
+            $deleteEvent(new DeleteEvent($id));
+        } catch (NotFound) {
+            throw $this->createNotFoundException();
+        } catch (ApplicationError $error) {
+            $this->addFlash('error', UserMessage::keyFor($error));
+
+            return $this->redirectToRoute('admin_event_show', ['id' => $id]);
+        }
+
+        $this->addFlash('success', 'event.flash.deleted');
+
+        return $this->redirectToRoute('admin_dashboard');
+    }
+
+    #[Route('/{id}/uploaders/{sessionId}/remove', name: 'admin_event_uploader_remove', requirements: ['id' => self::UUID, 'sessionId' => self::UUID], methods: ['POST'])]
+    public function removeUploader(string $id, string $sessionId, Request $request, RemoveUploaderHandler $removeUploader): Response
+    {
+        if (!$this->isCsrfTokenValid('remove-uploader', $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+
+        try {
+            $removeUploader(new RemoveUploader($id, $sessionId));
+            $this->addFlash('success', 'event.flash.uploader_removed');
+        } catch (NotFound) {
+            throw $this->createNotFoundException();
+        } catch (ApplicationError $error) {
+            $this->addFlash('error', UserMessage::keyFor($error));
         }
 
         return $this->redirectToRoute('admin_event_show', ['id' => $id]);

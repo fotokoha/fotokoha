@@ -389,6 +389,41 @@ a {
     overflow-wrap: anywhere;
 }
 
+.record-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.record-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--border);
+}
+
+.record-list li:first-child {
+    border-top: 0;
+}
+
+.record-list li > div > * {
+    display: block;
+}
+
+.log-list {
+    margin: 0 0 1rem;
+    padding-left: 1.5rem;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+}
+
+.log-list li + li {
+    margin-top: 0.5rem;
+}
+
 /* Buttons */
 
 .button {

@@ -6,6 +6,7 @@ namespace Fotokoha\Tests\Integration\Install;
 
 use Fotokoha\Infrastructure\Install\EnvFile;
 use Fotokoha\Infrastructure\Install\ReleaseVersion;
+use Fotokoha\Infrastructure\Install\StaleCaches;
 use Fotokoha\Tests\Support\TemporaryFolder;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -68,6 +69,42 @@ final class EnvFileTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
 
         $this->file->write([$name => $value]);
+    }
+
+    public function testAfterAnUpdateTheCachesOfEarlierVersionsAreRemoved(): void
+    {
+        $caches = $this->folder.'/var/cache/prod';
+
+        foreach (['1.0.0', '1.1.0', '1.2.0'] as $version) {
+            mkdir($caches.'/'.$version.'/pools/app', 0777, true);
+            touch($caches.'/'.$version.'/KernelProdContainer.php');
+            touch($caches.'/'.$version.'/pools/app/entry');
+        }
+
+        mkdir($caches.'/not-a-cache');
+        touch($caches.'/not-a-cache/keep.txt');
+        file_put_contents($this->folder.'/VERSION', "1.2.0\n");
+
+        self::assertSame(2, (new StaleCaches($this->folder, $caches.'/1.2.0'))->remove());
+
+        self::assertSame(['1.2.0', 'not-a-cache'], array_values(array_diff((array) scandir($caches), ['.', '..'])));
+        self::assertFileExists($caches.'/1.2.0/pools/app/entry');
+        self::assertFileExists($caches.'/not-a-cache/keep.txt');
+    }
+
+    public function testAWorkingCopyKeepsEverythingBesideItsCache(): void
+    {
+        mkdir($this->folder.'/var/cache/dev', 0777, true);
+        mkdir($this->folder.'/var/cache/test', 0777, true);
+        touch($this->folder.'/var/cache/test/KernelTestDebugContainer.php');
+
+        self::assertSame(0, (new StaleCaches($this->folder, $this->folder.'/var/cache/dev'))->remove());
+        self::assertFileExists($this->folder.'/var/cache/test/KernelTestDebugContainer.php');
+
+        // Even with a VERSION file: the cache must lie where a release keeps it.
+        file_put_contents($this->folder.'/VERSION', "1.2.0\n");
+        self::assertSame(0, (new StaleCaches($this->folder, $this->folder.'/var/cache/dev'))->remove());
+        self::assertFileExists($this->folder.'/var/cache/test/KernelTestDebugContainer.php');
     }
 
     public function testAReleaseKnowsItsVersionAndAWorkingCopyHasNone(): void
