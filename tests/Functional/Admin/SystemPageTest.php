@@ -54,7 +54,7 @@ final class SystemPageTest extends AdminWebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('#update-notice', 'Fotokoha 1.1.0 ist verfügbar.');
-        self::assertSelectorExists('#update-notice a[href="https://github.com/sh-si/fotokoha/releases/tag/v1.1.0"]');
+        self::assertSelectorExists('#update-notice a[href="https://github.com/fotokoha/fotokoha/releases/tag/v1.1.0"]');
         self::assertSelectorTextContains('main', 'fragt der Server etwa einmal täglich bei GitHub');
     }
 

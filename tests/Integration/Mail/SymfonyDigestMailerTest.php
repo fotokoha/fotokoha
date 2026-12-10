@@ -116,7 +116,7 @@ final class SymfonyDigestMailerTest extends KernelTestCase
 
         $mail = self::getMailerMessage();
         self::assertNotNull($mail);
-        self::assertEmailTextBodyContains($mail, "http://localhost/admin\n\nFotokoha 1.2.0 ist verfügbar. Neuerungen und Download:\nhttps://github.com/sh-si/fotokoha/releases/tag/v1.2.0\n\n--");
+        self::assertEmailTextBodyContains($mail, "http://localhost/admin\n\nFotokoha 1.2.0 ist verfügbar. Neuerungen und Download:\nhttps://github.com/fotokoha/fotokoha/releases/tag/v1.2.0\n\n--");
     }
 
     public function testTheLastDayOfALinkIsNotCalledZeroDays(): void

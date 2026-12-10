@@ -4,7 +4,7 @@
 
 Please do not open a public issue for a security problem. Use
 **Security → Report a vulnerability** on the
-[GitHub repository](https://github.com/sh-si/fotokoha/security/advisories/new)
+[GitHub repository](https://github.com/fotokoha/fotokoha/security/advisories/new)
 (private vulnerability reporting). You will get an answer within a week.
 
 Fotokoha is maintained by volunteers. There is no bounty, but reporters

@@ -29,7 +29,7 @@ final class UpdateCheckTest extends TestCase
         self::assertSame('1.1.0', $check->availableVersion());
         self::assertFalse($check->lastCheckFailed());
         self::assertSame('2026-12-06 08:00', $check->lastCheckedAt()?->format('Y-m-d H:i'));
-        self::assertSame('https://github.com/sh-si/fotokoha/releases/tag/v1.1.0', UpdateCheck::releasePage('1.1.0'));
+        self::assertSame('https://github.com/fotokoha/fotokoha/releases/tag/v1.1.0', UpdateCheck::releasePage('1.1.0'));
     }
 
     /**
@@ -74,7 +74,7 @@ final class UpdateCheckTest extends TestCase
         $check->refresh();
 
         self::assertSame('GET', $seen[0]);
-        self::assertSame('https://api.github.com/repos/sh-si/fotokoha/releases/latest', $seen[1]);
+        self::assertSame('https://api.github.com/repos/fotokoha/fotokoha/releases/latest', $seen[1]);
         self::assertSame(['Accept: application/vnd.github+json', 'User-Agent: Fotokoha'], $seen[2]);
         self::assertSame('', $seen[3]);
         self::assertSame([], $seen[4]);

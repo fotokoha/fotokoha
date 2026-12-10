@@ -14,7 +14,7 @@ final class AboutPageTest extends WebTestCase
     use ResetsState;
     use UploaderScenario;
 
-    private const PROJECT = 'https://github.com/sh-si/fotokoha';
+    private const PROJECT = 'https://github.com/fotokoha/fotokoha';
 
     public function testUploadersAndAdminsFindTheNameAndTheProjectInTheFooter(): void
     {

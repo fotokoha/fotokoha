@@ -25,7 +25,7 @@ itself runs full.
 ## Step by step
 
 1. **Download** `fotokoha-<version>.zip` from the
-   [releases](https://github.com/sh-si/fotokoha/releases) and unpack it on
+   [releases](https://github.com/fotokoha/fotokoha/releases) and unpack it on
    your computer. The folder `fotokoha` contains everything, including all
    libraries.
 2. **Create a database** in your hoster's control panel. Note the server
@@ -240,7 +240,7 @@ Fotokoha does not update itself. It tells you when there is something
 to update to: the System page and the daily digest name a newer release
 and link to it (see `UPDATE_CHECK` under [Settings](#settings)). Where
 the hoster blocks outgoing connections, that notice never comes; look at
-the [releases](https://github.com/sh-si/fotokoha/releases) yourself
+the [releases](https://github.com/fotokoha/fotokoha/releases) yourself
 from time to time.
 
 1. Download and unpack the new ZIP.

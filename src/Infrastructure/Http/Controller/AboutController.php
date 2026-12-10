@@ -14,7 +14,7 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 final class AboutController extends AbstractController
 {
-    public const PROJECT_URL = 'https://github.com/sh-si/fotokoha';
+    public const PROJECT_URL = 'https://github.com/fotokoha/fotokoha';
 
     #[Route('/about', name: 'about', methods: ['GET'])]
     public function __invoke(): Response

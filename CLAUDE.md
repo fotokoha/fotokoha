@@ -8,7 +8,7 @@ Work packages 0 to 9 are done: skeleton and CI, Domain, use cases and ports, Doc
 
 Work package 10 is in progress. Done: English translation, documentation (`docs/`, `SECURITY.md`, `CHANGELOG.md`), security review, removal of old cache folders. Open: the tests on real All-Inkl and Hetzner webspace with iPhone and Android, which only the maintainer can do (`docs/release-checklist.md`), and then version 1.0.0. Do not tag or publish a release before the maintainer says those tests passed. Known gap: mail settings can only be changed in `.env.local` (the System page shows and tests them).
 
-The repository is https://github.com/sh-si/fotokoha.
+The repository is https://github.com/fotokoha/fotokoha.
 
 The specification is `Fotokoha – Umsetzungsplan.md` (German). It exists only in the maintainer's working copy: it is git-ignored on purpose and must never be committed or quoted wholesale into the repository. It is the source of truth for scope, decisions and architecture; read the relevant section before implementing anything, and do not re-open the decisions in its "Entscheidungen" table without asking.
 

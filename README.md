@@ -71,7 +71,7 @@ installer checks all of this.
 No console is needed, only FTP and a browser.
 
 1. Download `fotokoha-<version>.zip` from the
-   [releases](https://github.com/sh-si/fotokoha/releases) and unpack it. It
+   [releases](https://github.com/fotokoha/fotokoha/releases) and unpack it. It
    contains all dependencies.
 2. Create a MySQL or MariaDB database in your hoster's control panel.
 3. Upload the folder `fotokoha` by FTP and point your domain or subdomain

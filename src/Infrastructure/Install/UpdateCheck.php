@@ -17,9 +17,9 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
  */
 final readonly class UpdateCheck
 {
-    public const RELEASES_PAGE = 'https://github.com/sh-si/fotokoha/releases';
+    public const RELEASES_PAGE = 'https://github.com/fotokoha/fotokoha/releases';
 
-    private const LATEST_RELEASE = 'https://api.github.com/repos/sh-si/fotokoha/releases/latest';
+    private const LATEST_RELEASE = 'https://api.github.com/repos/fotokoha/fotokoha/releases/latest';
     private const STATE_FILE = 'update-check.json';
     /** A little under a day, so an evening run is never just too early. */
     private const SECONDS_BETWEEN_CHECKS = 20 * 3600;
