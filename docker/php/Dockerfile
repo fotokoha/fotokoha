@@ -10,6 +10,10 @@ RUN install-php-extensions intl pdo_mysql gd imagick zip opcache pcov \
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 ENV COMPOSER_ALLOW_SUPERUSER=1 \
-    COMPOSER_HOME=/tmp/composer
+    COMPOSER_HOME=/tmp/composer \
+    HOME=/tmp
+
+# The container runs as the developer's user (see compose.yaml).
+RUN mkdir -p /tmp/composer && chmod 1777 /tmp/composer
 
 WORKDIR /app

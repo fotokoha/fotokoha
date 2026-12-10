@@ -10,6 +10,8 @@ services:
       - .:/app
       - composer-cache:/tmp/composer
     working_dir: /app
+    # Files the container writes belong to the developer, not to root.
+    user: ${HOST_UID:-1000}:${HOST_GID:-1000}
     environment:
       DATABASE_URL: mysql://root:fotokoha@database:3306/fotokoha?serverVersion=11.4.2-MariaDB&charset=utf8mb4
     depends_on:

@@ -42,7 +42,8 @@ Notes:
 
 - `composer.json` pins `config.platform.php` to 8.2.0 so the lock file resolves for the lowest supported version. Do not raise it without changing the supported PHP range.
 - PHPStan reads the compiled dev container (`var/cache/dev/Fotokoha_Infrastructure_KernelDevDebugContainer.xml`); run it via `composer stan`, which warms the cache first.
-- The project sits on a Windows bind mount, so container runs are slow (the single kernel test takes about 15 s). That is not a hang.
+- The working copy lives in the WSL2 file system (`~/git/_sh-si/fotokoha` in Ubuntu), not on a Windows drive: on a Windows bind mount the full `composer check` took over 15 minutes, here it takes a little over one. Run git and Docker from inside WSL.
+- The container runs as the developer's user (`user:` in `compose.yaml`, default 1000:1000, override with `HOST_UID`/`HOST_GID`), so files it writes are not owned by root.
 - `docker compose run` starts the MariaDB 11.4 service automatically. Integration tests use the real database; every test starts with empty tables.
 - Temporary files go into `.tmp/` in the project root (git-ignored).
 - To look at the app in a browser: `docker compose run --rm -p 8080:8080 php php -S 0.0.0.0:8080 -t public public/index.php`. Do not leave a compiled `public/assets/` around in development (`asset-map:compile`); with it present, asset changes are no longer picked up.
@@ -129,7 +130,7 @@ HTTP conventions (`src/Infrastructure/Http`, `templates/`, `translations/`):
 - `Thumbnail\StoredThumbnailGenerator` keeps one JPEG (480 px) per picture in `THUMBNAIL_DIR`. It uses Imagick when loaded, GD otherwise; HEIC only with a capable Imagick; videos get none. Imagick is always given the format explicitly (`jpeg:path`), never asked to guess. EXIF orientation is read by `JpegOrientation` because the exif extension is not guaranteed. A failed preview never fails the upload; the thumbnail route then answers with a placeholder SVG.
 - Previews are served by `OwnFilesController` only to the owning session. There is no route that serves an original, and none may be added.
 - Error pages (`templates/bundles/TwigBundle/Exception/`) use the site layout and are only rendered with debug off; `LoginTest` covers the 404 that way.
-- Functional tests use the `ResetsState` trait (admin tests through `AdminWebTestCase`). Time travel works with Symfony's `ClockSensitiveTrait::mockTime()`. They are slow on the Windows bind mount (about 10 minutes for the suite). Tests that touch files use `tests/Support/TemporaryFolder` (below `.tmp/test/`) and `tests/Support/SampleMedia` for small genuine media files.
+- Functional tests use the `ResetsState` trait (admin tests through `AdminWebTestCase`). Time travel works with Symfony's `ClockSensitiveTrait::mockTime()`. Tests that touch files use `tests/Support/TemporaryFolder` (below `.tmp/test/`) and `tests/Support/SampleMedia` for small genuine media files.
 
 Aggregates: `Event`, `UploaderSession`, `UploadedFile`, `AdminUser`. Fixed limits: link validity at most 30 days, 2 GB per file, 10 GB per uploader session, per-event total set by the admin. No upload without recorded consent.
 
