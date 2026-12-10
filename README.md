@@ -8,7 +8,7 @@ everything by FTP from an `event/uploader/` folder structure.
 Fotokoha runs on plain PHP webspace without SSH and is released under the
 MIT license.
 
-> **Status:** early development. There is no usable release yet. Creating events, consent and uploading work; attribution files, thumbnails, the daily digest and the installer are still being built.
+> **Status:** early development. There is no usable release yet. The flow from creating an event to collecting the files works; rate limiting, security headers, the daily digest and the installer are still being built.
 
 ## About the name
 

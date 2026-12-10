@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-Work packages 0 (skeleton, tooling, CI), 1 (Domain), 2 (use cases, ports, in-memory adapters), 3 (Doctrine persistence), 4 (admin area), 5 (uploader entry) and 6 (upload) are done. An admin creates an event and passes on the link; an uploader agrees to the rights declaration and uploads photos and videos from the browser, which land unchanged in `STORAGE_DIR/<event>/<uploader>/`. Work package 7 is next: README.md and XMP sidecars, thumbnails, viewing and deleting own files.
+Work packages 0 to 7 are done: skeleton and CI, Domain, use cases and ports, Doctrine persistence, admin area, uploader entry, upload, and manifest with own files. The whole flow works: an admin creates an event and passes on the link; an uploader agrees to the rights declaration, uploads from the browser, sees previews of the own files and can delete them; the admin finds originals, `README.md` and XMP sidecars in `STORAGE_DIR/<event>/<uploader>/` and collects them by FTP, after which they count as collected. Work package 8 is next: rate limiting, security headers and CSP, daily digest, cron endpoint with fallback, cleanup.
 
-Ports still without a real adapter: `DigestMailer` (work package 8). `ManifestWriter` and `ThumbnailGenerator` are bound to the stand-ins `NoManifestWriter` and `NoThumbnailGenerator` until work package 7.
+The only port without an adapter is `DigestMailer` (work package 8). `RunDueTasksHandler` is not called from anywhere yet, so stale uploads are not cleaned up.
 
 The repository is https://github.com/sh-si/fotokoha.
 
@@ -95,6 +95,7 @@ Application conventions:
 - Limits are checked in `BeginUploadHandler` against stored bytes plus the announced sizes of unfinished uploads, so parallel uploads cannot overshoot together.
 - `UploadCompleter` is the single path from received chunks to a stored file (size check, inspection, naming, thumbnail, move, record, manifest). A rejected file leaves no trace.
 - `RunDueTasksHandler` is the single entry point for scheduled work, for both the cron URL and the page-request fallback. The digest covers everything since the previously covered boundary, not "today", so late or skipped runs lose nothing.
+- Uploads arrive in parallel (Uppy sends several files at once). Announcing an upload, completing one and deleting a file each run inside `Mutex::synchronized('event-<id>', …)`, so limit checks, the choice of a free file name and the manifest always see what the previous request left behind. Anything new that reads and then writes the files of an event must take the same lock. The adapter is `System\FlockMutex`.
 - `PendingUpload` (`src/Application/Upload`) is technical state for chunked uploads and deliberately not a domain aggregate.
 
 Persistence conventions (`src/Infrastructure/Persistence`):
@@ -124,6 +125,9 @@ HTTP conventions (`src/Infrastructure/Http`, `templates/`, `translations/`):
 - `Storage\FilesystemChunkStore` keeps each unfinished upload as `<id>.part` plus `<id>.state` in `CHUNK_DIR`. The state holds the byte count and the serialized SHA-256 context after exactly those bytes; every append first truncates the data file to that count, so a request that died mid-chunk cannot corrupt data or hash. `CHUNK_DIR` and `STORAGE_DIR` must be on the same disk so completion is a rename.
 - `Inspection\ContentFileInspector` decides by content: images by signature plus `getimagesize()`, MP4/MOV/HEIC/HEIF by walking the top-level ISO boxes (`IsoMediaFile`), which must exactly fill the file and contain what a real file has. The accepted types are the parameter `app.accepted_media_types` in `config/services.yaml`.
 - Uppy and its dependencies are vendored through AssetMapper's importmap (`importmap.php`, files in the git-ignored `assets/vendor/`, fetched by `composer install` via `importmap:install`). Nothing is loaded from a CDN at runtime. Only the session page loads them, through the `upload` entrypoint; all other pages load `app.js` alone. To update: `bin/console importmap:update`.
+- `Manifest\FilesystemManifestWriter` writes `README.md` (who, consent, full declaration text, one table row per file with SHA-256) and, when attribution is wanted, `<file>.xmp` next to each original. It removes sidecars of files that are gone and never recreates a folder the admin has taken away. Its texts are translation keys under `manifest.`; uploader-supplied names are escaped for Markdown and XML.
+- `Thumbnail\StoredThumbnailGenerator` keeps one JPEG (480 px) per picture in `THUMBNAIL_DIR`. It uses Imagick when loaded, GD otherwise; HEIC only with a capable Imagick; videos get none. Imagick is always given the format explicitly (`jpeg:path`), never asked to guess. EXIF orientation is read by `JpegOrientation` because the exif extension is not guaranteed. A failed preview never fails the upload; the thumbnail route then answers with a placeholder SVG.
+- Previews are served by `OwnFilesController` only to the owning session. There is no route that serves an original, and none may be added.
 - Error pages (`templates/bundles/TwigBundle/Exception/`) use the site layout and are only rendered with debug off; `LoginTest` covers the 404 that way.
 - Functional tests use the `ResetsState` trait (admin tests through `AdminWebTestCase`). Time travel works with Symfony's `ClockSensitiveTrait::mockTime()`. They are slow on the Windows bind mount (about 10 minutes for the suite). Tests that touch files use `tests/Support/TemporaryFolder` (below `.tmp/test/`) and `tests/Support/SampleMedia` for small genuine media files.
 

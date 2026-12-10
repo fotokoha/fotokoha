@@ -29,10 +29,12 @@ for (const button of document.querySelectorAll('[data-copy-from]')) {
 }
 
 // Forms that need a second thought: <form data-confirm="Question?">
-for (const form of document.querySelectorAll('form[data-confirm]')) {
-    form.addEventListener('submit', (event) => {
-        if (!window.confirm(form.dataset.confirm)) {
-            event.preventDefault();
-        }
-    });
-}
+// Listening on the document also covers forms that arrive later, such as
+// the refreshed list of own files.
+document.addEventListener('submit', (event) => {
+    const form = event.target.closest('form[data-confirm]');
+
+    if (form && !window.confirm(form.dataset.confirm)) {
+        event.preventDefault();
+    }
+});

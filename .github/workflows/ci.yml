@@ -41,7 +41,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: intl, pdo_mysql, gd, fileinfo, mbstring
+          extensions: intl, pdo_mysql, gd, imagick, fileinfo, mbstring
           coverage: pcov
           tools: composer:v2
 

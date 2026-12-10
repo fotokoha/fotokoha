@@ -15,6 +15,28 @@ final class SampleMedia
         return self::image($width, $height, static fn (\GdImage $image) => imagejpeg($image));
     }
 
+    /**
+     * A landscape JPEG, left half red and right half blue, that claims
+     * the given EXIF orientation the way a phone camera does.
+     *
+     * @param int<1, 8> $orientation
+     */
+    public static function jpegWithOrientation(int $orientation, int $width = 80, int $height = 40): string
+    {
+        $image = imagecreatetruecolor(max(2, $width), max(1, $height));
+        \assert(false !== $image);
+        imagefilledrectangle($image, 0, 0, intdiv($width, 2) - 1, $height, (int) imagecolorallocate($image, 220, 0, 0));
+        imagefilledrectangle($image, intdiv($width, 2), 0, $width, $height, (int) imagecolorallocate($image, 0, 0, 220));
+        ob_start();
+        imagejpeg($image, null, 95);
+        $jpeg = (string) ob_get_clean();
+
+        $tiff = "MM\0\x2A".pack('N', 8).pack('n', 1).pack('nnNnn', 0x0112, 3, 1, $orientation, 0).pack('N', 0);
+        $exif = "Exif\0\0".$tiff;
+
+        return "\xFF\xD8\xFF\xE1".pack('n', 2 + \strlen($exif)).$exif.substr($jpeg, 2);
+    }
+
     public static function png(): string
     {
         return self::image(40, 30, static fn (\GdImage $image) => imagepng($image));

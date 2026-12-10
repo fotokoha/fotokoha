@@ -200,6 +200,7 @@ final class OwnFilesUseCasesTest extends ApplicationTestCase
             $this->thumbnails,
             $this->manifest,
             $this->clock,
+            $this->mutex,
         ))(new DeleteOwnFile($started->sessionToken, $fileId));
     }
 

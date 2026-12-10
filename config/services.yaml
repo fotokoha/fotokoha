@@ -6,6 +6,7 @@ parameters:
     app.timezone: '%env(APP_TIMEZONE)%'
     app.storage_dir: '%env(resolve:STORAGE_DIR)%'
     app.chunk_dir: '%env(resolve:CHUNK_DIR)%'
+    app.thumbnail_dir: '%env(resolve:THUMBNAIL_DIR)%'
     # Accepted formats, as media types. Remove a line to stop accepting it.
     app.accepted_media_types:
         - image/jpeg
@@ -25,6 +26,8 @@ services:
             string $timezone: '%app.timezone%'
             string $storageDir: '%app.storage_dir%'
             string $chunkDir: '%app.chunk_dir%'
+            string $thumbnailDir: '%app.thumbnail_dir%'
+            string $lockDir: '%kernel.project_dir%/var/locks'
             array $acceptedMediaTypes: '%app.accepted_media_types%'
 
     # Use case handlers and adapters are services. The domain layer is plain

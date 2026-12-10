@@ -36,6 +36,7 @@ use Fotokoha\Tests\Double\PredictableTokenGenerator;
 use Fotokoha\Tests\Double\PrefixPasswordHasher;
 use Fotokoha\Tests\Double\RecordingDigestMailer;
 use Fotokoha\Tests\Double\RecordingManifestWriter;
+use Fotokoha\Tests\Double\RecordingMutex;
 use Fotokoha\Tests\Double\SequentialIdGenerator;
 use PHPUnit\Framework\TestCase;
 
@@ -49,6 +50,7 @@ abstract class ApplicationTestCase extends TestCase
     protected const EVENT_FOLDER = '2026-12-05_sommerfest';
 
     protected MutableClock $clock;
+    protected RecordingMutex $mutex;
     protected SequentialIdGenerator $ids;
     protected PredictableTokenGenerator $tokens;
     protected FixedNameGenerator $names;
@@ -72,6 +74,7 @@ abstract class ApplicationTestCase extends TestCase
     protected function setUp(): void
     {
         $this->clock = new MutableClock();
+        $this->mutex = new RecordingMutex();
         $this->ids = new SequentialIdGenerator();
         $this->tokens = new PredictableTokenGenerator();
         $this->names = new FixedNameGenerator();
@@ -141,6 +144,7 @@ abstract class ApplicationTestCase extends TestCase
             $this->storage,
             $this->ids,
             $this->clock,
+            $this->mutex,
         );
     }
 
@@ -163,6 +167,7 @@ abstract class ApplicationTestCase extends TestCase
                 $this->ids,
                 $this->clock,
             ),
+            $this->mutex,
         );
     }
 

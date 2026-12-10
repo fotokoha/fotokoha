@@ -49,6 +49,17 @@ final class UploadUseCasesTest extends ApplicationTestCase
         self::assertTrue($this->chunks->isEmpty());
     }
 
+    public function testAnnouncingAndCompletingRunOneAtATimePerEvent(): void
+    {
+        $event = $this->createEvent();
+        $started = $this->startSession($event);
+
+        $this->upload($started, 'IMG_1.jpg');
+
+        $lock = 'event-'.$event->id()->value;
+        self::assertSame([$lock, $lock], $this->mutex->keys, 'Once for the limits, once for name and manifest.');
+    }
+
     public function testAssemblesAFileFromSeveralChunks(): void
     {
         $anna = $this->startSession($this->createEvent());

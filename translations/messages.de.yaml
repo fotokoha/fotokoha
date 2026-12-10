@@ -168,6 +168,10 @@ upload:
     files:
         heading: '%count% Datei angekommen|%count% Dateien angekommen'
         empty: Noch nichts. Sobald eine Datei vollständig hochgeladen ist, erscheint sie hier.
+        hint: Hier siehst du nur, was noch beim Verein zum Abholen bereitliegt. Dateien, die der Verein schon abgeholt hat, erscheinen nicht mehr.
+        delete: Löschen
+        delete_confirm: '„%name%“ wirklich löschen? Die Datei wird beim Verein entfernt.'
+        deleted: Die Datei ist gelöscht.
     error:
         generic: Das Hochladen hat nicht geklappt. Bitte versuche es noch einmal.
         invalid: Diese Datei lässt sich nicht hochladen.
@@ -178,6 +182,26 @@ upload:
         rejected: 'Diese Datei ist kein Foto oder Video in einem erlaubten Format (JPEG, PNG, HEIC, WebP, GIF, MP4, MOV).'
         closed: Für diese Veranstaltung werden keine Dateien mehr angenommen.
         no_session: Deine Sitzung wurde nicht gefunden. Bitte öffne den Link noch einmal.
+
+manifest:
+    note: Diese Datei schreibt Fotokoha nach jeder Änderung neu. Die Originale daneben sind unverändert; der SHA-256 belegt, welche Datei unter dieser Erklärung übergeben wurde.
+    event: Veranstaltung
+    uploader: Hochgeladen von
+    attribution: Namensnennung gewünscht
+    'yes': ja
+    'no': nein
+    consent_given: Rechteerklärung zugestimmt am
+    declaration: 'Rechteerklärung (Version %version%)'
+    files: 'Dateien (%count%)'
+    no_files: Zurzeit liegt keine Datei in diesem Ordner.
+    rights_notice: '%name% – Nutzung gemäß der Rechteerklärung (Version %version%) zur Veranstaltung „%event%“, zugestimmt am %at%.'
+    column:
+        file: Datei
+        original_name: Originalname
+        bytes: Bytes
+        type: Typ
+        uploaded_at: Hochgeladen
+        sha256: SHA-256
 
 error:
     generic: Das hat nicht geklappt. Bitte versuche es noch einmal.

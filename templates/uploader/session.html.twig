@@ -42,14 +42,31 @@
         {% if files is empty %}
             <p class="muted">{{ 'upload.files.empty'|trans }}</p>
         {% else %}
-            <ul class="file-list">
+            <ul class="file-grid">
                 {% for file in files %}
-                    <li>
-                        <span class="file-list__name">{{ file.originalName.value }}</span>
-                        <span class="muted nowrap">{{ file.size|bytes(app.locale) }}</span>
+                    <li class="file-card">
+                        {% if file.mediaType.isVideo %}
+                            <span class="file-card__preview file-card__preview--video" aria-hidden="true">
+                                <svg viewBox="0 0 96 96" width="96" height="96" focusable="false"><path fill="currentColor" d="M22 28h36a6 6 0 0 1 6 6v8l14-9v30l-14-9v8a6 6 0 0 1-6 6H22a6 6 0 0 1-6-6V34a6 6 0 0 1 6-6Z"/></svg>
+                            </span>
+                        {% else %}
+                            <img class="file-card__preview" src="{{ path('uploader_thumbnail', {token: token, id: file.id.value}) }}" alt="" width="240" height="240" loading="lazy" decoding="async">
+                        {% endif %}
+                        <div class="file-card__text">
+                            <span class="file-card__name">{{ file.originalName.value }}</span>
+                            <span class="muted nowrap">{{ file.size|bytes(app.locale) }}</span>
+                        </div>
+                        <form method="post" action="{{ path('uploader_file_delete', {token: token, id: file.id.value}) }}" data-confirm="{{ 'upload.files.delete_confirm'|trans({'%name%': file.originalName.value}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete-own-file') }}">
+                            <button type="submit" class="button button--danger button--small">
+                                {{ 'upload.files.delete'|trans }}
+                                <span class="visually-hidden">{{ file.originalName.value }}</span>
+                            </button>
+                        </form>
                     </li>
                 {% endfor %}
             </ul>
+            <p class="muted">{{ 'upload.files.hint'|trans }}</p>
         {% endif %}
     </section>
 

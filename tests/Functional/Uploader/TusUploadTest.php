@@ -88,7 +88,7 @@ final class TusUploadTest extends WebTestCase
 
         $this->client->request('GET', $this->link.'/files');
         self::assertSelectorTextContains('#own-files h2', '1 Datei angekommen');
-        self::assertSelectorTextContains('.file-list', 'Urlaub am See.JPG');
+        self::assertSelectorTextContains('.file-grid', 'Urlaub am See.JPG');
     }
 
     public function testAnInterruptedClientLearnsWhereToContinue(): void

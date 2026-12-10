@@ -9,6 +9,7 @@ use Fotokoha\Application\Port\ChunkStore;
 use Fotokoha\Application\Port\Clock;
 use Fotokoha\Application\Port\FileStorage;
 use Fotokoha\Application\Port\IdGenerator;
+use Fotokoha\Application\Port\Mutex;
 use Fotokoha\Application\Port\PendingUploadRepository;
 use Fotokoha\Application\Port\UploadedFileRepository;
 use Fotokoha\Application\Service\UploaderAccess;
@@ -33,6 +34,7 @@ final readonly class BeginUploadHandler
         private FileStorage $storage,
         private IdGenerator $ids,
         private Clock $clock,
+        private Mutex $mutex,
     ) {
     }
 
@@ -46,34 +48,39 @@ final readonly class BeginUploadHandler
         $size = ByteSize::fromBytes($command->announcedBytes);
 
         UploadedFile::assertAcceptableSize($size);
-        $session->assertHasRoomFor(
-            $this->files->storedBytesOfSession($session->id())
-                ->plus($this->pendingUploads->announcedBytesOfSession($session->id())),
-            $size,
-        );
-        $event->assertHasRoomFor(
-            $this->files->storedBytesOfEvent($event->id())
-                ->plus($this->pendingUploads->announcedBytesOfEvent($event->id())),
-            $size,
-        );
 
-        $freeSpace = $this->storage->freeSpace();
+        // One at a time per event: otherwise parallel uploads would each
+        // see room that the others are about to take.
+        return $this->mutex->synchronized('event-'.$event->id()->value, function () use ($session, $event, $originalName, $size): PendingUploadId {
+            $session->assertHasRoomFor(
+                $this->files->storedBytesOfSession($session->id())
+                    ->plus($this->pendingUploads->announcedBytesOfSession($session->id())),
+                $size,
+            );
+            $event->assertHasRoomFor(
+                $this->files->storedBytesOfEvent($event->id())
+                    ->plus($this->pendingUploads->announcedBytesOfEvent($event->id())),
+                $size,
+            );
 
-        if (null !== $freeSpace && $size->isGreaterThan($freeSpace)) {
-            throw new StorageFull();
-        }
+            $freeSpace = $this->storage->freeSpace();
 
-        $upload = PendingUpload::announce(
-            PendingUploadId::fromString($this->ids->next()),
-            $session->id(),
-            $event->id(),
-            $originalName,
-            $size,
-            $this->clock->now(),
-        );
-        $this->chunks->create($upload->id());
-        $this->pendingUploads->save($upload);
+            if (null !== $freeSpace && $size->isGreaterThan($freeSpace)) {
+                throw new StorageFull();
+            }
 
-        return $upload->id();
+            $upload = PendingUpload::announce(
+                PendingUploadId::fromString($this->ids->next()),
+                $session->id(),
+                $event->id(),
+                $originalName,
+                $size,
+                $this->clock->now(),
+            );
+            $this->chunks->create($upload->id());
+            $this->pendingUploads->save($upload);
+
+            return $upload->id();
+        });
     }
 }

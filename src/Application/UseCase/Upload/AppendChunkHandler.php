@@ -6,10 +6,12 @@ namespace Fotokoha\Application\UseCase\Upload;
 
 use Fotokoha\Application\Exception\Conflict;
 use Fotokoha\Application\Port\ChunkStore;
+use Fotokoha\Application\Port\Mutex;
 use Fotokoha\Application\Port\PendingUploadRepository;
 use Fotokoha\Application\Service\UploadCompleter;
 use Fotokoha\Application\Service\UploaderAccess;
 use Fotokoha\Domain\Shared\ByteSize;
+use Fotokoha\Domain\Upload\UploadedFile;
 
 final readonly class AppendChunkHandler
 {
@@ -19,6 +21,7 @@ final readonly class AppendChunkHandler
         private PendingUploadRepository $pendingUploads,
         private ChunkStore $chunks,
         private UploadCompleter $completer,
+        private Mutex $mutex,
     ) {
     }
 
@@ -53,10 +56,13 @@ final readonly class AppendChunkHandler
             return new UploadProgress($upload->offset(), $upload->announcedSize());
         }
 
-        return new UploadProgress(
-            $upload->offset(),
-            $upload->announcedSize(),
-            $this->completer->complete($context, $upload),
+        // Completion picks a free file name and rewrites the folder's
+        // manifest; two files finishing together must not do that at once.
+        $file = $this->mutex->synchronized(
+            'event-'.$context->event->id()->value,
+            fn (): UploadedFile => $this->completer->complete($context, $upload),
         );
+
+        return new UploadProgress($upload->offset(), $upload->announcedSize(), $file);
     }
 }
