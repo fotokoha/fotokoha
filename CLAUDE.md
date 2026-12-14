@@ -10,7 +10,9 @@ Work package 10 is done and version 1.0.0 is released: the maintainer ran the te
 
 The repository is https://github.com/fotokoha/fotokoha.
 
-The specification is `Fotokoha – Umsetzungsplan.md` (German). It exists only in the maintainer's working copy: it is git-ignored on purpose and must never be committed or quoted wholesale into the repository. It is the source of truth for scope, decisions and architecture; read the relevant section before implementing anything, and do not re-open the decisions in its "Entscheidungen" table without asking.
+The specification is `concepts/Fotokoha – Umsetzungsplan.md` (German). It exists only in the maintainer's working copy: it is git-ignored on purpose and must never be committed or quoted wholesale into the repository. It is the source of truth for scope, decisions and architecture; read the relevant section before implementing anything, and do not re-open the decisions in its "Entscheidungen" table without asking.
+
+Ideas for later versions live beside it in `concepts/` (German, one file per topic; the whole folder is git-ignored and never to be committed). They are notes, not decisions: read the matching file before starting such a feature and confirm scope with the maintainer.
 
 ## Commands
 
@@ -43,7 +45,7 @@ Notes:
 
 - `composer.json` pins `config.platform.php` to 8.2.0 so the lock file resolves for the lowest supported version. Do not raise it without changing the supported PHP range.
 - PHPStan reads the compiled dev container (`var/cache/dev/Fotokoha_Infrastructure_KernelDevDebugContainer.xml`); run it via `composer stan`, which warms the cache first.
-- The working copy lives in the WSL2 file system (`~/git/_sh-si/fotokoha` in Ubuntu), not on a Windows drive: on a Windows bind mount the full `composer check` took over 15 minutes, here it takes a little over one. Run git and Docker from inside WSL.
+- On Windows, the working copy lives in the WSL2 file system, not on a Windows drive: on a Windows bind mount the full `composer check` took over 15 minutes, here it takes a little over one. Run git and Docker from inside WSL.
 - The container runs as the developer's user (`user:` in `compose.yaml`, default 1000:1000, override with `HOST_UID`/`HOST_GID`), so files it writes are not owned by root.
 - `docker compose run` starts the MariaDB 11.4 service automatically. Integration tests use the real database; every test starts with empty tables.
 - Temporary files go into `.tmp/` in the project root (git-ignored).

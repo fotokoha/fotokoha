@@ -22,7 +22,9 @@
 /.tmp/
 /.deptrac.cache
 
-# Local planning document, deliberately not part of the repository
+# The plan and concepts for future versions, deliberately not part of the
+# repository. The second line catches a copy of the plan in its old place.
+/concepts/
 /Fotokoha*Umsetzungsplan.md
 
 ###> symfony/asset-mapper ###
